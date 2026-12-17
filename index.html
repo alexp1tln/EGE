@@ -1,0 +1,3497 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Трекер ЕГЭ — эстетичный личный дневник подготовки: динамика пробников, матрица КИМ, задачи и обратный отсчёт до экзаменов." />
+  <meta name="theme-color" content="#040307" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Трекер ЕГЭ" />
+
+  <!-- Open Graph для красивого превью ссылки на GitHub Pages -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Трекер ЕГЭ" />
+  <meta property="og:description" content="Отслеживание прогресса, пробников, матрицы КИМ и задач для подготовки к ЕГЭ." />
+
+  <!-- Встроенный SVG-фавикон (готический логотип с аркой, пером и галочкой) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='44' fill='%23040307'/%3E%3Cdefs%3E%3Cmask id='a'%3E%3Crect width='200' height='200' fill='white'/%3E%3Cpath d='M98.5 22 L101.5 22 C105.5 41 113 59 123 75 C115 88 109.5 103 109.5 138 L90.5 138 C90.5 103 85 88 77 75 C87 59 94.5 41 98.5 22 Z' fill='black' stroke='black' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M66 121 L96 140 C122 114 146 93 173 77 C149 101 122 127 96 157 Z' fill='black' stroke='black' stroke-width='8' stroke-linejoin='round'/%3E%3C/mask%3E%3Cmask id='n'%3E%3Crect width='200' height='200' fill='white'/%3E%3Crect x='98.6' y='20' width='2.8' height='58' fill='black'/%3E%3Ccircle cx='100' cy='79' r='5.8' fill='black'/%3E%3Cpath d='M66 121 L96 140 C122 114 146 93 173 77 C149 101 122 127 96 157 Z' fill='black' stroke='black' stroke-width='8' stroke-linejoin='round'/%3E%3C/mask%3E%3C/defs%3E%3Cg transform='translate(-5,2)'%3E%3Cg mask='url(%23a)'%3E%3Cpath fill='%23EBE7EF' d='M48 175 L48 130 C48 92 61 60 88 43 C70 69 59 97 59 130 L59 164 L141 164 L141 130 C141 97 130 69 112 43 C139 60 152 92 152 130 L152 175 Z'/%3E%3Cpath d='M67 74 L78 93 C68 100 62 110 58 124 M63 83 L71 91 M133 74 L122 93 C132 100 138 110 142 124 M137 83 L129 91' stroke='%23EBE7EF' stroke-width='4.6' fill='none'/%3E%3C/g%3E%3Cpath mask='url(%23n)' fill='%23EBE7EF' d='M98.5 22 L101.5 22 C105.5 41 113 59 123 75 C115 88 109.5 103 109.5 138 L90.5 138 C90.5 103 85 88 77 75 C87 59 94.5 41 98.5 22 Z'/%3E%3Cpath fill='%23EBE7EF' d='M66 121 L96 140 C122 114 146 93 173 77 C149 101 122 127 96 157 Z'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <!-- Иконка для экрана «Домой» на iPhone / iPad (загрузите свой PNG рядом с index.html под именем apple-touch-icon.png) -->
+  <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link id="appleTouchIconPreLink" rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png" />
+
+  <title>Трекер ЕГЭ</title>
+
+  <!-- Шрифты: Cormorant Garamond (благородная готическая антиква) + Inter (интерфейс) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- D3.js v7 для интерактивных графиков динамики баллов -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+
+  <!-- Конфигурация тёмной обсидианово-фиолетовой готической палитры -->
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+              serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+            },
+            colors: {
+              void: {
+                950: '#040307',
+                900: '#08060D',
+                850: '#0E0B16',
+                800: '#151020',
+              },
+              wine: {
+                950: '#11091D',
+                900: '#1F1133',
+                700: '#502C7A',
+                600: '#6F40A6',
+                500: '#8D58C9',
+                400: '#B48CE8',
+              },
+              bone: {
+                100: '#EBE7EF',
+                200: '#CBC5D2',
+                300: '#9790A0',
+                400: '#686172',
+                500: '#453F4E',
+              },
+              gilt: {
+                300: '#D8C2A2',
+                400: '#BA9F79',
+                500: '#8E7655',
+              },
+              moss: {
+                400: '#65A88B',
+                500: '#427A62',
+                950: '#0B1712',
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    /* ======================================================================
+       БАЗОВЫЕ ПЕРЕМЕННЫЕ И КРИВЫЕ ПЛАВНОСТИ
+       ====================================================================== */
+    :root {
+      color-scheme: dark;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+
+      --ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background-color: #040307;
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      background-color: #040307;
+      color: #EBE7EF;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      /* clip сохраняет работу position: sticky в Safari iOS */
+      overflow-x: clip;
+      touch-action: manipulation;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    /* Утилиты */
+    .no-scrollbar {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .break-anywhere {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* ======================================================================
+       АТМОСФЕРНЫЙ ФОН (ОБСИДИАН + ФИОЛЕТОВО-АМЕТИСТОВЫЕ ОРЕОЛЫ)
+       ====================================================================== */
+    .bg-atmosphere {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 84% 52% at 50% -14%, rgba(116, 66, 194, 0.25) 0%, transparent 72%),
+        #040307;
+    }
+
+    .bg-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(92px);
+      opacity: 0.48;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .bg-orb-1 {
+      top: -18%;
+      left: 50%;
+      width: min(880px, 130vw);
+      height: 470px;
+      margin-left: calc(min(880px, 130vw) / -2);
+      background: radial-gradient(circle, rgba(136, 76, 218, 0.36) 0%, rgba(64, 28, 122, 0.14) 50%, transparent 74%);
+      animation: orbDriftA 24s ease-in-out infinite alternate;
+    }
+
+    .bg-orb-2 {
+      bottom: -14%;
+      right: -12%;
+      width: min(600px, 95vw);
+      height: 490px;
+      background: radial-gradient(circle, rgba(84, 58, 168, 0.28) 0%, rgba(34, 18, 72, 0.1) 54%, transparent 74%);
+      animation: orbDriftB 30s ease-in-out infinite alternate;
+    }
+
+    .bg-orb-3 {
+      top: 38%;
+      left: -14%;
+      width: min(480px, 85vw);
+      height: 420px;
+      background: radial-gradient(circle, rgba(154, 96, 216, 0.18) 0%, rgba(74, 38, 136, 0.08) 54%, transparent 74%);
+      animation: orbDriftC 34s ease-in-out infinite alternate;
+    }
+
+    @keyframes orbDriftA {
+      0%   { transform: translate3d(-24px, 0px, 0) scale(1); }
+      50%  { transform: translate3d(18px, 16px, 0) scale(1.05); }
+      100% { transform: translate3d(32px, -8px, 0) scale(1.02); }
+    }
+
+    @keyframes orbDriftB {
+      0%   { transform: translate3d(0px, 0px, 0) scale(1); }
+      100% { transform: translate3d(-34px, -24px, 0) scale(1.08); }
+    }
+
+    @keyframes orbDriftC {
+      0%   { transform: translate3d(0px, 0px, 0) scale(0.98); }
+      100% { transform: translate3d(28px, -26px, 0) scale(1.07); }
+    }
+
+    .app-layer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ======================================================================
+       ШАПКА, ОСНОВНАЯ КОЛОНКА И SAFE-AREA НА iPHONE
+       ====================================================================== */
+    .site-header {
+      padding-top: calc(10px + var(--safe-top));
+      padding-left: max(1rem, var(--safe-left));
+      padding-right: max(1rem, var(--safe-right));
+      background: linear-gradient(180deg, rgba(4, 3, 7, 0.62) 0%, rgba(4, 3, 7, 0.16) 68%, transparent 100%);
+      transition: background-color 0.28s ease, backdrop-filter 0.28s ease, border-color 0.28s ease;
+      border-bottom: 1px solid transparent;
+    }
+
+    .site-header.is-scrolled {
+      background: rgba(6, 4, 12, 0.44);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-bottom-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .main-shell {
+      padding-left: max(1rem, var(--safe-left));
+      padding-right: max(1rem, var(--safe-right));
+      padding-bottom: calc(106px + var(--safe-bottom));
+    }
+
+    @media (min-width: 768px) {
+      .main-shell {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+        padding-bottom: 4.5rem;
+      }
+      .site-header {
+        padding-top: 16px;
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+    }
+
+    /* ======================================================================
+       ПОВЕРХНОСТИ И НАСТОЯЩИЕ ПРОЗРАЧНЫЕ КНОПКИ (БЕЗ МУТНЫХ РАМОК)
+       ====================================================================== */
+    .surface {
+      position: relative;
+      background: linear-gradient(
+        162deg,
+        rgba(20, 14, 34, 0.42) 0%,
+        rgba(7, 5, 13, 0.58) 100%
+      );
+      backdrop-filter: blur(22px) saturate(155%);
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.075),
+        0 20px 48px -22px rgba(0, 0, 0, 0.85);
+    }
+
+    .surface-modal {
+      position: relative;
+      background: linear-gradient(
+        165deg,
+        rgba(18, 13, 30, 0.88) 0%,
+        rgba(7, 5, 13, 0.95) 100%
+      );
+      backdrop-filter: blur(32px) saturate(175%);
+      -webkit-backdrop-filter: blur(32px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+        0 34px 90px rgba(0, 0, 0, 0.95);
+    }
+
+    .lg-track {
+      position: relative;
+      background: rgba(255, 255, 255, 0.014);
+      backdrop-filter: blur(10px) saturate(140%);
+      -webkit-backdrop-filter: blur(10px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+    }
+
+    .lg-lens {
+      position: relative;
+      background: rgba(164, 124, 232, 0.11);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(220, 198, 255, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .nav-lens {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 0;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      will-change: transform, width;
+      transition:
+        transform 0.42s var(--ease-fluid),
+        width 0.42s var(--ease-fluid),
+        opacity 0.25s ease;
+    }
+    .nav-lens.is-ready {
+      opacity: 1;
+    }
+
+    .lg-btn,
+    .lg-btn-wine,
+    .lg-btn-moss,
+    .lg-chip,
+    .lg-chip-active,
+    .lg-tile {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      --gx: 50%;
+      --gy: 50%;
+      --glow-o: 0;
+      transition:
+        transform 0.28s var(--ease-spring),
+        border-color 0.22s var(--ease-fluid),
+        background-color 0.22s var(--ease-fluid),
+        box-shadow 0.22s var(--ease-fluid),
+        color 0.2s ease;
+    }
+
+    /* Тончайший световой отблеск только при наведении мыши */
+    .lg-btn::before,
+    .lg-btn-wine::before,
+    .lg-btn-moss::before,
+    .lg-chip::before,
+    .lg-chip-active::before,
+    .lg-tile::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        76px circle at var(--gx) var(--gy),
+        rgba(222, 202, 255, 0.13) 0%,
+        rgba(222, 202, 255, 0) 70%
+      );
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .lg-btn::before,
+      .lg-btn-wine::before,
+      .lg-btn-moss::before,
+      .lg-chip::before,
+      .lg-chip-active::before,
+      .lg-tile::before {
+        opacity: var(--glow-o);
+      }
+    }
+
+    .lg-btn > *,
+    .lg-btn-wine > *,
+    .lg-btn-moss > *,
+    .lg-chip > *,
+    .lg-chip-active > *,
+    .lg-tile > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .lg-btn {
+      background: rgba(255, 255, 255, 0.01);
+      backdrop-filter: blur(6px) saturate(130%);
+      -webkit-backdrop-filter: blur(6px) saturate(130%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .lg-btn-wine {
+      background: rgba(141, 88, 201, 0.065);
+      backdrop-filter: blur(6px) saturate(140%);
+      -webkit-backdrop-filter: blur(6px) saturate(140%);
+      border: 1px solid rgba(196, 160, 244, 0.34);
+      box-shadow: inset 0 1px 0 rgba(230, 212, 255, 0.1);
+    }
+
+    .lg-btn-moss {
+      background: rgba(101, 168, 139, 0.055);
+      backdrop-filter: blur(6px) saturate(135%);
+      -webkit-backdrop-filter: blur(6px) saturate(135%);
+      border: 1px solid rgba(146, 214, 184, 0.28);
+      box-shadow: inset 0 1px 0 rgba(208, 248, 230, 0.09);
+    }
+
+    .lg-chip {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .lg-chip-active {
+      background: rgba(141, 88, 201, 0.1);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(198, 164, 246, 0.36);
+      box-shadow: inset 0 1px 0 rgba(230, 212, 255, 0.1);
+    }
+
+    .lg-tile {
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+
+    .lg-dock {
+      position: relative;
+      background: rgba(10, 7, 18, 0.28);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 16px 40px -16px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Фоллбэк для браузеров без backdrop-filter */
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .surface,
+      .surface-modal,
+      .lg-dock,
+      .lg-track {
+        background: rgba(12, 9, 20, 0.94);
+      }
+    }
+
+    .brand-mark {
+      filter: drop-shadow(0 0 6px rgba(235, 231, 239, 0.14));
+      transition: transform 0.34s var(--ease-spring), filter 0.26s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .lg-btn:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.26);
+      }
+
+      .lg-btn-wine:hover {
+        background: rgba(141, 88, 201, 0.13);
+        border-color: rgba(212, 182, 252, 0.48);
+      }
+
+      .lg-btn-moss:hover {
+        background: rgba(101, 168, 139, 0.12);
+        border-color: rgba(168, 230, 202, 0.42);
+      }
+
+      .lg-chip:hover {
+        background: rgba(255, 255, 255, 0.045);
+        border-color: rgba(255, 255, 255, 0.22);
+      }
+
+      .lg-tile:hover {
+        transform: translate3d(0, -1.5px, 0);
+      }
+
+      #brandHomeBtn:hover .brand-mark {
+        transform: scale(1.06);
+        filter: drop-shadow(0 0 10px rgba(180, 140, 232, 0.46));
+      }
+    }
+
+    .lg-btn:active,
+    .lg-btn-wine:active,
+    .lg-btn-moss:active,
+    .lg-chip:active,
+    .lg-chip-active:active {
+      transform: scale(0.96) translate3d(0, 0, 0);
+      transition-duration: 0.1s;
+    }
+
+    .lg-tile:active {
+      transform: scale(0.93) translate3d(0, 0, 0);
+      transition-duration: 0.1s;
+    }
+
+    /* ======================================================================
+       АНИМАЦИИ ВКЛАДОК, РАЗДЕЛИТЕЛИ, ПОЛЯ ВВОДА И ЭЛЕМЕНТЫ СПИСКОВ
+       ====================================================================== */
+    @keyframes viewReveal {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .stagger > * {
+      opacity: 0;
+      animation: viewReveal 0.52s var(--ease-settle) both;
+    }
+    .stagger > *:nth-child(1) { animation-delay: 0.02s; }
+    .stagger > *:nth-child(2) { animation-delay: 0.07s; }
+    .stagger > *:nth-child(3) { animation-delay: 0.12s; }
+    .stagger > *:nth-child(4) { animation-delay: 0.17s; }
+    .stagger > *:nth-child(5) { animation-delay: 0.22s; }
+    .stagger > *:nth-child(6) { animation-delay: 0.27s; }
+
+    .hairline-b { border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    .hairline-r { border-right: 1px solid rgba(255, 255, 255, 0.06); }
+    .hairline-t { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+
+    .progress-fill {
+      transition: width 0.72s var(--ease-fluid);
+    }
+
+    .field {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.032);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #EBE7EF;
+      border-radius: 14px;
+      padding: 0.68rem 0.9rem;
+      min-height: 44px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .field::placeholder {
+      color: #686172;
+    }
+    .field:focus {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(180, 140, 232, 0.55);
+      box-shadow: 0 0 0 3px rgba(141, 88, 201, 0.2);
+    }
+    .field option {
+      background: #0B0812;
+      color: #EBE7EF;
+    }
+
+    input[type="date"].field {
+      color-scheme: dark;
+    }
+
+    /* Защита от автозума в Safari на iOS при фокусе на полях ввода */
+    @media (max-width: 639px) {
+      .field,
+      #quickTaskInput {
+        font-size: 16px;
+      }
+    }
+
+    /* Чекбокс задачи */
+    .check-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.24s var(--ease-spring);
+    }
+    .check-btn:hover {
+      border-color: rgba(180, 140, 232, 0.72);
+      background: rgba(141, 88, 201, 0.12);
+    }
+    .check-btn.is-done {
+      border-color: rgba(101, 168, 139, 0.85);
+      background: rgba(66, 122, 98, 0.5);
+    }
+
+    /* Клетка тепловой карты */
+    .heat-cell {
+      width: 12px;
+      height: 12px;
+      border-radius: 3.5px;
+      display: block;
+      transition: transform 0.2s var(--ease-spring), border-color 0.2s ease;
+    }
+    @media (min-width: 640px) {
+      .heat-cell {
+        width: 13px;
+        height: 13px;
+      }
+    }
+
+    /* Подсказка графика D3 */
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      transform: translate(-50%, calc(-100% - 12px));
+      opacity: 0;
+      z-index: 20;
+      white-space: nowrap;
+      transition: opacity 0.2s ease, transform 0.22s var(--ease-spring);
+    }
+    .chart-tooltip.is-visible {
+      opacity: 1;
+    }
+
+    /* ======================================================================
+       МОДАЛЬНОЕ ОКНО (BOTTOM SHEET НА ТЕЛЕФОНАХ), НИЖНИЙ ДОК И TOAST
+       ====================================================================== */
+    .mobile-dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      pointer-events: none;
+      padding-left: max(12px, var(--safe-left));
+      padding-right: max(12px, var(--safe-right));
+      padding-bottom: calc(10px + var(--safe-bottom));
+    }
+    .mobile-dock-wrap > nav {
+      pointer-events: auto;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(2, 1, 5, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+    }
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-height: 90dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-radius: 28px 28px 0 0;
+      padding: 0.75rem 1.25rem calc(1.5rem + var(--safe-bottom));
+      transform: translate3d(0, 34px, 0);
+      transition: transform 0.36s var(--ease-fluid);
+    }
+    .modal-backdrop.is-open .modal-sheet {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.2);
+      margin: 0 auto 14px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 1.5rem;
+      }
+      .modal-sheet {
+        max-width: 480px;
+        max-height: 88vh;
+        border-radius: 26px;
+        padding: 1.5rem;
+        transform: translate3d(0, 14px, 0) scale(0.98);
+      }
+    }
+
+    .toast-pill {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      z-index: 80;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(-50%, -18px, 0) scale(0.96);
+      transition: opacity 0.24s ease, transform 0.32s var(--ease-spring);
+    }
+    .toast-pill.is-visible {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg-orb {
+        animation: none;
+      }
+      .stagger > * {
+        animation: none;
+        opacity: 1;
+      }
+      .nav-lens,
+      .progress-fill,
+      .modal-backdrop,
+      .modal-sheet,
+      .toast-pill {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Атмосферный тёмно-фиолетовый фон -->
+  <div class="bg-atmosphere" aria-hidden="true">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+  </div>
+
+  <!-- Основной слой приложения -->
+  <div class="app-layer min-h-screen flex flex-col">
+    <!-- Липкая верхняя шапка -->
+    <header id="siteHeader" class="site-header sticky top-0 z-30 pb-2.5">
+      <div class="max-w-4xl mx-auto flex items-center justify-between gap-2.5">
+        <!-- Логотип и название -->
+        <button type="button" id="brandHomeBtn" class="inline-flex items-center gap-2 sm:gap-2.5 text-left shrink-0 focus:outline-none" aria-label="Трекер ЕГЭ — на главную">
+          <svg class="brand-mark w-8 h-8 sm:w-9 sm:h-9 text-bone-100 shrink-0" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <mask id="logoHeaderArchMask">
+                <rect width="200" height="200" fill="white" />
+                <path d="M98.5 22 L101.5 22 C105.5 41 113 59 123 75 C115 88 109.5 103 109.5 138 L90.5 138 C90.5 103 85 88 77 75 C87 59 94.5 41 98.5 22 Z" fill="black" stroke="black" stroke-width="5" stroke-linejoin="round" />
+                <path d="M66 121 L96 140 C122 114 146 93 173 77 C149 101 122 127 96 157 Z" fill="black" stroke="black" stroke-width="8" stroke-linejoin="round" />
+              </mask>
+              <mask id="logoHeaderNibMask">
+                <rect width="200" height="200" fill="white" />
+                <rect x="98.6" y="20" width="2.8" height="58" fill="black" />
+                <circle cx="100" cy="79" r="5.8" fill="black" />
+                <path d="M66 121 L96 140 C122 114 146 93 173 77 C149 101 122 127 96 157 Z" fill="black" stroke="black" stroke-width="8" stroke-linejoin="round" />
+              </mask>
+            </defs>
+            <g transform="translate(-5, 2)">
+              <g mask="url(#logoHeaderArchMask)">
+                <path fill="currentColor" d="M48 175 L48 130 C48 92 61 60 88 43 C70 69 59 97 59 130 L59 164 L141 164 L141 130 C141 97 130 69 112 43 C139 60 152 92 152 130 L152 175 Z" />
+                <path d="M67 74 L78 93 C68 100 62 110 58 124 M63 83 L71 91 M133 74 L122 93 C132 100 138 110 142 124 M137 83 L129 91" stroke="currentColor" stroke-width="4.6" fill="none" />
+              </g>
+              <path mask="url(#logoHeaderNibMask)" fill="currentColor" d="M98.5 22 L101.5 22 C105.5 41 113 59 123 75 C115 88 109.5 103 109.5 138 L90.5 138 C90.5 103 85 88 77 75 C87 59 94.5 41 98.5 22 Z" />
+              <path fill="currentColor" d="M66 121 L96 140 C122 114 146 93 173 77 C149 101 122 127 96 157 Z" />
+            </g>
+          </svg>
+          <span class="font-serif text-[21px] sm:text-[23px] font-semibold tracking-tight text-bone-100 whitespace-nowrap leading-none">Трекер ЕГЭ</span>
+        </button>
+
+        <!-- Десктопная навигация со скользящей стеклянной линзой -->
+        <nav id="desktopNav" class="hidden md:inline-flex items-center lg-track rounded-full p-[5px] relative" aria-label="Основная навигация">
+          <div id="desktopNavLens" class="nav-lens lg-lens" aria-hidden="true"></div>
+        </nav>
+
+        <!-- Быстрые кнопки справа -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="quickMockBtn" class="lg-btn-wine rounded-full px-3 sm:px-3.5 h-9 sm:h-10 text-[12px] sm:text-[13px] font-medium text-bone-100 inline-flex items-center gap-1.5 whitespace-nowrap">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Пробник</span>
+          </button>
+          <button type="button" id="dataMenuBtn" class="lg-btn rounded-full w-9 h-9 sm:w-10 sm:h-10 text-bone-200 hover:text-bone-100 inline-flex items-center justify-center shrink-0" aria-label="Управление данными и резервные копии" title="Данные и бэкап">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Контент текущей вкладки -->
+    <main class="main-shell flex-1 w-full max-w-4xl mx-auto pt-3 sm:pt-5">
+      <div id="viewRoot"></div>
+    </main>
+  </div>
+
+  <!-- Плавающий мобильный док -->
+  <div class="mobile-dock-wrap flex justify-center md:hidden">
+    <nav id="mobileDock" class="lg-dock rounded-full p-[5px] w-full max-w-[400px] flex items-center relative" aria-label="Мобильная навигация">
+      <div id="mobileNavLens" class="nav-lens lg-lens" aria-hidden="true"></div>
+    </nav>
+  </div>
+
+  <!-- Модальное окно / нижняя шторка на мобильных -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div id="modalSheet" class="modal-sheet surface-modal">
+      <div class="sheet-handle sm:hidden" aria-hidden="true"></div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Уведомление Toast -->
+  <div id="toastPill" class="toast-pill lg-dock rounded-full px-4 py-2.5 flex items-center gap-2.5 max-w-[calc(100vw-2rem)]" role="status" aria-live="polite">
+    <span id="toastDot" class="w-1.5 h-1.5 rounded-full bg-wine-400 shrink-0"></span>
+    <span id="toastText" class="text-xs font-medium text-bone-100 truncate"></span>
+  </div>
+
+  <!-- Скрытый input для импорта JSON-копии -->
+  <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------
+         КОНСТАНТЫ, ПАЛИТРА И ПРЕСЕТЫ ПРЕДМЕТОВ
+         ---------------------------------------------------------------- */
+      const STORAGE_KEY = 'treker_ege_state_v2';
+      const LEGACY_STORAGE_KEYS = ['treker_ege_state_v1'];
+
+      const ACCENT_PALETTE = [
+        { id: 'amethyst', label: 'Аметист', hex: '#B48CE8' },
+        { id: 'indigo',   label: 'Индиго',  hex: '#8496E6' },
+        { id: 'plum',     label: 'Слива',   hex: '#C484D4' },
+        { id: 'sky',      label: 'Небо',    hex: '#84A5C9' },
+        { id: 'gilt',     label: 'Золото',  hex: '#D8C2A2' },
+        { id: 'moss',     label: 'Нефрит',  hex: '#65A88B' },
+        { id: 'slate',    label: 'Серебро', hex: '#A8B2C8' }
+      ];
+
+      const NAV_ITEMS = [
+        {
+          id: 'overview',
+          label: 'Обзор',
+          shortLabel: 'Обзор',
+          icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V9.5"/></svg>`
+        },
+        {
+          id: 'subjects',
+          label: 'Предметы',
+          shortLabel: 'КИМ',
+          icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>`
+        },
+        {
+          id: 'mocks',
+          label: 'Пробники',
+          shortLabel: 'Баллы',
+          icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 3 7-8"/><path d="M16 7h4v4"/></svg>`
+        },
+        {
+          id: 'tasks',
+          label: 'Задачи',
+          shortLabel: 'Задачи',
+          icon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>`
+        }
+      ];
+
+      // Ориентировочные даты и количество заданий ЕГЭ-2027 (редактируются вручную)
+      const SUBJECT_PRESETS = [
+        { name: 'Русский язык',         short: 'Русский',  taskCount: 27, examDate: '2027-06-04', targetScore: 88, color: '#B48CE8' },
+        { name: 'Математика (профиль)', short: 'Профиль',  taskCount: 20, examDate: '2027-06-07', targetScore: 82, color: '#D8C2A2' },
+        { name: 'Математика (база)',    short: 'База',     taskCount: 21, examDate: '2027-06-07', targetScore: 90, color: '#D8C2A2' },
+        { name: 'Информатика (КЕГЭ)',   short: 'КЕГЭ',     taskCount: 27, examDate: '2027-06-18', targetScore: 85, color: '#65A88B' },
+        { name: 'Физика',               short: 'Физика',   taskCount: 26, examDate: '2027-06-10', targetScore: 80, color: '#84A5C9' },
+        { name: 'Обществознание',       short: 'Общество', taskCount: 25, examDate: '2027-06-10', targetScore: 84, color: '#8496E6' },
+        { name: 'История',              short: 'История',  taskCount: 22, examDate: '2027-06-01', targetScore: 84, color: '#C484D4' },
+        { name: 'Биология',             short: 'Биология', taskCount: 28, examDate: '2027-06-15', targetScore: 82, color: '#65A88B' },
+        { name: 'Химия',                short: 'Химия',    taskCount: 34, examDate: '2027-06-01', targetScore: 85, color: '#A8B2C8' },
+        { name: 'Английский язык',      short: 'Англ.',    taskCount: 42, examDate: '2027-06-15', targetScore: 86, color: '#84A5C9' },
+        { name: 'Литература',           short: 'Литер.',   taskCount: 11, examDate: '2027-06-01', targetScore: 86, color: '#C484D4' },
+        { name: 'География',            short: 'Географ.', taskCount: 29, examDate: '2027-06-15', targetScore: 82, color: '#65A88B' }
+      ];
+
+      /* ----------------------------------------------------------------
+         СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+         ---------------------------------------------------------------- */
+      let state = null;
+      const uiState = {
+        tab: 'overview',
+        selectedSubjectId: null,
+        kimMode: 'status',          // 'status' | 'note'
+        overviewChartFilter: 'all',
+        mocksChartFilter: 'all',
+        taskStatusFilter: 'active', // 'active' | 'done' | 'all'
+        taskSubjectFilter: 'all',
+        selectedHeatDate: null
+      };
+
+      let toastTimerId = null;
+      let modalCloseTimerId = null;
+      let chartResizeTimerId = null;
+      let activeModalKey = null;
+
+      /* ----------------------------------------------------------------
+         УТИЛИТЫ: ДАТЫ (ЛОКАЛЬНЫЙ ЧАСОВОЙ ПОЯС), ЭКРАНИРОВАНИЕ, СКЛОНЕНИЯ
+         ---------------------------------------------------------------- */
+      function uid(prefix) {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getTodayLocal() {
+        const d = new Date();
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      }
+
+      function toDateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseDateKey(key) {
+        if (!key || typeof key !== 'string') return null;
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key.trim());
+        if (!match) return null;
+        const y = Number(match[1]);
+        const m = Number(match[2]);
+        const d = Number(match[3]);
+        const dt = new Date(y, m - 1, d);
+        if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+        return dt;
+      }
+
+      function addDays(date, offset) {
+        const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        copy.setDate(copy.getDate() + offset);
+        return copy;
+      }
+
+      function daysUntil(dateKey) {
+        const target = parseDateKey(dateKey);
+        if (!target) return null;
+        const today = getTodayLocal();
+        return Math.round((target.getTime() - today.getTime()) / 86400000);
+      }
+
+      function formatShortDate(dateKey) {
+        const d = parseDateKey(dateKey);
+        if (!d) return '—';
+        return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '');
+      }
+
+      function formatFullDate(dateKey) {
+        const d = parseDateKey(dateKey);
+        if (!d) return '—';
+        return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+      }
+
+      function pluralize(n, one, few, many) {
+        const abs = Math.abs(Math.trunc(n)) % 100;
+        const last = abs % 10;
+        if (abs > 10 && abs < 20) return many;
+        if (last > 1 && last < 5) return few;
+        if (last === 1) return one;
+        return many;
+      }
+
+      function clampNumber(val, min, max, fallback) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return fallback;
+        return Math.min(max, Math.max(min, Math.round(num)));
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = String(hex || '#B48CE8').replace('#', '');
+        const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+        const int = parseInt(full, 16);
+        if (!Number.isFinite(int)) return `rgba(180, 140, 232, ${alpha})`;
+        const r = (int >> 16) & 255;
+        const g = (int >> 8) & 255;
+        const b = int & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      /* ----------------------------------------------------------------
+         ГЕНЕРАЦИЯ SVG-ЛОГОТИПА (ДЛЯ ОКНА ДАННЫХ)
+         ---------------------------------------------------------------- */
+      function buildLogoSvg(maskPrefix, className) {
+        return `
+          <svg class="${className}" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <mask id="${maskPrefix}ArchMask">
+                <rect width="200" height="200" fill="white" />
+                <path d="M98.5 22 L101.5 22 C105.5 41 113 59 123 75 C115 88 109.5 103 109.5 138 L90.5 138 C90.5 103 85 88 77 75 C87 59 94.5 41 98.5 22 Z" fill="black" stroke="black" stroke-width="5" stroke-linejoin="round" />
+                <path d="M66 121 L96 140 C122 114 146 93 173 77 C149 101 122 127 96 157 Z" fill="black" stroke="black" stroke-width="8" stroke-linejoin="round" />
+              </mask>
+              <mask id="${maskPrefix}NibMask">
+                <rect width="200" height="200" fill="white" />
+                <rect x="98.6" y="20" width="2.8" height="58" fill="black" />
+                <circle cx="100" cy="79" r="5.8" fill="black" />
+                <path d="M66 121 L96 140 C122 114 146 93 173 77 C149 101 122 127 96 157 Z" fill="black" stroke="black" stroke-width="8" stroke-linejoin="round" />
+              </mask>
+            </defs>
+            <g transform="translate(-5, 2)">
+              <g mask="url(#${maskPrefix}ArchMask)">
+                <path fill="currentColor" d="M48 175 L48 130 C48 92 61 60 88 43 C70 69 59 97 59 130 L59 164 L141 164 L141 130 C141 97 130 69 112 43 C139 60 152 92 152 130 L152 175 Z" />
+                <path d="M67 74 L78 93 C68 100 62 110 58 124 M63 83 L71 91 M133 74 L122 93 C132 100 138 110 142 124 M137 83 L129 91" stroke="currentColor" stroke-width="4.6" fill="none" />
+              </g>
+              <path mask="url(#${maskPrefix}NibMask)" fill="currentColor" d="M98.5 22 L101.5 22 C105.5 41 113 59 123 75 C115 88 109.5 103 109.5 138 L90.5 138 C90.5 103 85 88 77 75 C87 59 94.5 41 98.5 22 Z" />
+              <path fill="currentColor" d="M66 121 L96 140 C122 114 146 93 173 77 C149 101 122 127 96 157 Z" />
+            </g>
+          </svg>
+        `;
+      }
+
+      /* ----------------------------------------------------------------
+         ИКОНКА ДЛЯ IPHONE (APPLE-TOUCH-ICON): ПРОВЕРКА ФАЙЛА И РЕЗЕРВНЫЙ PNG
+         ---------------------------------------------------------------- */
+      function buildAppleIconDataUrl(size) {
+        return new Promise(resolve => {
+          try {
+            const px = clampNumber(size, 64, 1024, 180);
+            // Строго непрозрачный чёрный квадрат и белый знак — iOS сам скруглит углы иконки
+            const svgString =
+              `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 200 200">` +
+                `<rect width="200" height="200" fill="#000000"/>` +
+                `<defs>` +
+                  `<mask id="aiArch">` +
+                    `<rect width="200" height="200" fill="white"/>` +
+                    `<path d="M98.5 22 L101.5 22 C105.5 41 113 59 123 75 C115 88 109.5 103 109.5 138 L90.5 138 C90.5 103 85 88 77 75 C87 59 94.5 41 98.5 22 Z" fill="black" stroke="black" stroke-width="5" stroke-linejoin="round"/>` +
+                    `<path d="M66 121 L96 140 C122 114 146 93 173 77 C149 101 122 127 96 157 Z" fill="black" stroke="black" stroke-width="8" stroke-linejoin="round"/>` +
+                  `</mask>` +
+                  `<mask id="aiNib">` +
+                    `<rect width="200" height="200" fill="white"/>` +
+                    `<rect x="98.6" y="20" width="2.8" height="58" fill="black"/>` +
+                    `<circle cx="100" cy="79" r="5.8" fill="black"/>` +
+                    `<path d="M66 121 L96 140 C122 114 146 93 173 77 C149 101 122 127 96 157 Z" fill="black" stroke="black" stroke-width="8" stroke-linejoin="round"/>` +
+                  `</mask>` +
+                `</defs>` +
+                `<g transform="translate(100,100) scale(0.92) translate(-105,-98)">` +
+                  `<g mask="url(#aiArch)">` +
+                    `<path fill="#FFFFFF" d="M48 175 L48 130 C48 92 61 60 88 43 C70 69 59 97 59 130 L59 164 L141 164 L141 130 C141 97 130 69 112 43 C139 60 152 92 152 130 L152 175 Z"/>` +
+                    `<path d="M67 74 L78 93 C68 100 62 110 58 124 M63 83 L71 91 M133 74 L122 93 C132 100 138 110 142 124 M137 83 L129 91" stroke="#FFFFFF" stroke-width="4.6" fill="none"/>` +
+                  `</g>` +
+                  `<path mask="url(#aiNib)" fill="#FFFFFF" d="M98.5 22 L101.5 22 C105.5 41 113 59 123 75 C115 88 109.5 103 109.5 138 L90.5 138 C90.5 103 85 88 77 75 C87 59 94.5 41 98.5 22 Z"/>` +
+                  `<path fill="#FFFFFF" d="M66 121 L96 140 C122 114 146 93 173 77 C149 101 122 127 96 157 Z"/>` +
+                `</g>` +
+              `</svg>`;
+
+            const img = new Image();
+            img.onload = () => {
+              try {
+                const canvas = document.createElement('canvas');
+                canvas.width = px;
+                canvas.height = px;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return resolve(null);
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 0, px, px);
+                ctx.drawImage(img, 0, 0, px, px);
+                resolve({ dataUrl: canvas.toDataURL('image/png'), canvas });
+              } catch (err) {
+                console.warn('Не удалось отрисовать иконку на canvas:', err);
+                resolve(null);
+              }
+            };
+            img.onerror = () => resolve(null);
+            img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgString)}`;
+          } catch (err) {
+            console.warn('Ошибка генерации PNG-иконки:', err);
+            resolve(null);
+          }
+        });
+      }
+
+      function downloadAppleTouchIcon() {
+        buildAppleIconDataUrl(180).then(res => {
+          if (!res) {
+            showToast('Не удалось создать PNG-иконку', 'wine');
+            return;
+          }
+          const triggerDownload = href => {
+            try {
+              const a = document.createElement('a');
+              a.href = href;
+              a.download = 'apple-touch-icon.png';
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              showToast('Иконка apple-touch-icon.png сохранена', 'moss');
+            } catch (err) {
+              console.warn('Ошибка скачивания иконки:', err);
+              showToast('Не удалось сохранить файл иконки', 'wine');
+            }
+          };
+
+          if (res.canvas && typeof res.canvas.toBlob === 'function') {
+            res.canvas.toBlob(blob => {
+              if (!blob) {
+                triggerDownload(res.dataUrl);
+                return;
+              }
+              const url = URL.createObjectURL(blob);
+              triggerDownload(url);
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }, 'image/png');
+          } else {
+            triggerDownload(res.dataUrl);
+          }
+        });
+      }
+
+      function ensureAppleTouchIcon() {
+        const primaryLink = document.getElementById('appleTouchIconLink');
+        const preLink = document.getElementById('appleTouchIconPreLink');
+        if (!primaryLink && !preLink) return;
+
+        const applyFallback = () => {
+          buildAppleIconDataUrl(180).then(res => {
+            if (!res || !res.dataUrl) return;
+            if (primaryLink) primaryLink.setAttribute('href', res.dataUrl);
+            if (preLink) preLink.setAttribute('href', res.dataUrl);
+          });
+        };
+
+        // В локальном или встроенном предпросмотре относительный файл PNG недоступен
+        const proto = window.location.protocol;
+        if (proto !== 'http:' && proto !== 'https:') {
+          applyFallback();
+          return;
+        }
+
+        // Если настоящий файл apple-touch-icon.png загружен на GitHub рядом с index.html — оставляем его как есть
+        const probe = new Image();
+        probe.onerror = applyFallback;
+        probe.src = 'apple-touch-icon.png';
+      }
+
+      /* ----------------------------------------------------------------
+         ДЕМО-ДАННЫЕ И БЕЗОПАСНАЯ РАБОТА С LOCALSTORAGE
+         ---------------------------------------------------------------- */
+      function buildKimMap(count, doneList, reviewList, notesObj) {
+        const kim = {};
+        for (let i = 1; i <= count; i++) {
+          let status = 'none';
+          if (doneList.includes(i)) status = 'done';
+          else if (reviewList.includes(i)) status = 'review';
+          kim[String(i)] = {
+            status,
+            note: notesObj && notesObj[i] ? String(notesObj[i]) : ''
+          };
+        }
+        return kim;
+      }
+
+      function createDemoState() {
+        const today = getTodayLocal();
+        const sRus = {
+          id: 'subj_rus',
+          name: 'Русский язык',
+          taskCount: 27,
+          examDate: '2027-06-04',
+          targetScore: 88,
+          color: '#B48CE8',
+          kim: buildKimMap(27, [1,2,3,4,5,6,7,8,9,10,11,13,14,15,16,17,18,19,20,22,23,24,25], [12,21,26], {
+            12: 'Путаю спряжения в страдательных причастиях',
+            21: 'Повторить правила постановки тире и двоеточия',
+            26: 'Пересмотреть выразительные средства в связке с примером'
+          })
+        };
+        const sMath = {
+          id: 'subj_math',
+          name: 'Математика (профиль)',
+          taskCount: 20,
+          examDate: '2027-06-07',
+          targetScore: 82,
+          color: '#D8C2A2',
+          kim: buildKimMap(20, [1,2,3,4,5,6,7,8,9,10,11,12,13], [14,15,16,17], {
+            15: 'Обязательно выписывать ОДЗ перед методом интервалов',
+            16: 'Разобрать аннуитет и дифференцированные платежи',
+            17: 'Метод объёмов и расстояние между скрещивающимися прямыми'
+          })
+        };
+        const sInf = {
+          id: 'subj_inf',
+          name: 'Информатика (КЕГЭ)',
+          taskCount: 27,
+          examDate: '2027-06-18',
+          targetScore: 85,
+          color: '#65A88B',
+          kim: buildKimMap(27, [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,19,20,21,22,23], [17,18,24,25], {
+            24: 'Потренировать два указателя на длинных строках',
+            25: 'Ускорить проверку делителей через sqrt(n)'
+          })
+        };
+
+        const mocks = [
+          { id: 'm1', subjectId: 'subj_rus',  date: toDateKey(addDays(today, -62)), score: 66, primaryScore: 37, source: 'Диагностика', note: 'Потерял баллы на орфографии и К7–К8 в сочинении' },
+          { id: 'm2', subjectId: 'subj_math', date: toDateKey(addDays(today, -54)), score: 58, primaryScore: 11, source: 'Статград',    note: 'Не успел аккуратно оформить экономическую задачу' },
+          { id: 'm3', subjectId: 'subj_inf',  date: toDateKey(addDays(today, -45)), score: 62, primaryScore: 16, source: 'КЕГЭ',        note: 'Ошибки по невнимательности в №9 и №18' },
+          { id: 'm4', subjectId: 'subj_rus',  date: toDateKey(addDays(today, -36)), score: 75, primaryScore: 41, source: 'ФИПИ',        note: 'Задания 1–11 без единой ошибки' },
+          { id: 'm5', subjectId: 'subj_math', date: toDateKey(addDays(today, -27)), score: 70, primaryScore: 15, source: 'Ященко',      note: 'Стабильно беру всю первую часть + №13 и №15' },
+          { id: 'm6', subjectId: 'subj_inf',  date: toDateKey(addDays(today, -18)), score: 74, primaryScore: 20, source: 'КЕГЭ',        note: 'Теория игр 19–21 решается уверенно за 10 минут' },
+          { id: 'm7', subjectId: 'subj_rus',  date: toDateKey(addDays(today, -10)), score: 83, primaryScore: 45, source: 'Статград',    note: 'Сочинение на 20/22, подтянуть №21' },
+          { id: 'm8', subjectId: 'subj_math', date: toDateKey(addDays(today, -4)),  score: 76, primaryScore: 17, source: 'ФИПИ',        note: 'Чистая запись №16, чуть не хватило на параметр' },
+          { id: 'm9', subjectId: 'subj_inf',  date: toDateKey(addDays(today, -1)),  score: 80, primaryScore: 22, source: 'КЕГЭ',        note: 'Первый раз прошёл №24 без тайм-аута' }
+        ];
+
+        const tasks = [
+          { id: 't1', title: 'Перерешать 15 прототипов №12 (спряжения и суффиксы)', subjectId: 'subj_rus',  priority: 'high',   dueDate: toDateKey(addDays(today, 1)),  done: false },
+          { id: 't2', title: 'Написать экономическую задачу №16 на время (20 мин)', subjectId: 'subj_math', priority: 'high',   dueDate: toDateKey(addDays(today, 2)),  done: false },
+          { id: 't3', title: 'Добить разбор №24 методом двух указателей',           subjectId: 'subj_inf',  priority: 'medium', dueDate: toDateKey(addDays(today, 4)),  done: false },
+          { id: 't4', title: 'Повторить правила тире и двоеточия для №21',         subjectId: 'subj_rus',  priority: 'medium', dueDate: toDateKey(addDays(today, 5)),  done: false },
+          { id: 't5', title: 'Решить вариант №7 из сборника и записать ошибки',    subjectId: 'subj_math', priority: 'low',    dueDate: toDateKey(addDays(today, -1)), done: true }
+        ];
+
+        const activity = {};
+        const pattern = [0, 2, 1, 3, 0, 1, 4, 2, 2, 0, 3, 1, 2, 5];
+        for (let i = 1; i < 112; i++) {
+          const k = toDateKey(addDays(today, -i));
+          const val = i <= 6 ? ((i % 3) + 2) : pattern[(i * 7 + 3) % pattern.length];
+          if (val > 0) activity[k] = { actions: val };
+        }
+        activity[toDateKey(today)] = { actions: 2 };
+
+        return {
+          version: 2,
+          subjects: [sRus, sMath, sInf],
+          mocks,
+          tasks,
+          activity
+        };
+      }
+
+      function createEmptyState() {
+        return {
+          version: 2,
+          subjects: [],
+          mocks: [],
+          tasks: [],
+          activity: {}
+        };
+      }
+
+      function sanitizeState(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        if (!Array.isArray(raw.subjects) || !Array.isArray(raw.mocks) || !Array.isArray(raw.tasks)) {
+          return null;
+        }
+
+        const subjects = raw.subjects
+          .filter(s => s && typeof s === 'object' && typeof s.name === 'string' && s.name.trim())
+          .map(s => {
+            const count = clampNumber(s.taskCount, 1, 60, 20);
+            const kim = {};
+            const srcKim = s.kim && typeof s.kim === 'object' ? s.kim : {};
+            for (let i = 1; i <= count; i++) {
+              const entry = srcKim[String(i)];
+              const status = entry && ['none', 'review', 'done'].includes(entry.status) ? entry.status : 'none';
+              const note = entry && typeof entry.note === 'string' ? entry.note.slice(0, 600) : '';
+              kim[String(i)] = { status, note };
+            }
+            const safeColor = /^#[0-9a-fA-F]{6}$/.test(String(s.color || '')) ? String(s.color) : '#B48CE8';
+            const safeDate = parseDateKey(s.examDate) ? s.examDate : '2027-06-04';
+            return {
+              id: typeof s.id === 'string' && s.id.trim() ? s.id.trim() : uid('subj'),
+              name: s.name.trim().slice(0, 60),
+              taskCount: count,
+              examDate: safeDate,
+              targetScore: clampNumber(s.targetScore, 0, 100, 80),
+              color: safeColor,
+              kim
+            };
+          });
+
+        const subjectIds = new Set(subjects.map(s => s.id));
+
+        const mocks = raw.mocks
+          .filter(m => m && typeof m === 'object' && subjectIds.has(m.subjectId))
+          .map(m => ({
+            id: typeof m.id === 'string' && m.id.trim() ? m.id.trim() : uid('mock'),
+            subjectId: m.subjectId,
+            date: parseDateKey(m.date) ? m.date : toDateKey(getTodayLocal()),
+            score: clampNumber(m.score, 0, 100, 0),
+            primaryScore: m.primaryScore === '' || m.primaryScore === null || m.primaryScore === undefined
+              ? null
+              : clampNumber(m.primaryScore, 0, 200, null),
+            source: typeof m.source === 'string' ? m.source.trim().slice(0, 48) : '',
+            note: typeof m.note === 'string' ? m.note.trim().slice(0, 500) : ''
+          }));
+
+        const tasks = raw.tasks
+          .filter(t => t && typeof t === 'object' && typeof t.title === 'string' && t.title.trim())
+          .map(t => ({
+            id: typeof t.id === 'string' && t.id.trim() ? t.id.trim() : uid('task'),
+            title: t.title.trim().slice(0, 160),
+            subjectId: t.subjectId && subjectIds.has(t.subjectId) ? t.subjectId : null,
+            priority: ['high', 'medium', 'low'].includes(t.priority) ? t.priority : 'medium',
+            dueDate: parseDateKey(t.dueDate) ? t.dueDate : '',
+            done: Boolean(t.done)
+          }));
+
+        const activity = {};
+        if (raw.activity && typeof raw.activity === 'object') {
+          Object.keys(raw.activity).forEach(k => {
+            if (!parseDateKey(k)) return;
+            const entry = raw.activity[k];
+            if (!entry || typeof entry !== 'object') return;
+            const acts = clampNumber(entry.actions, 0, 999, 0);
+            const minsBonus = clampNumber(entry.minutes, 0, 1440, 0);
+            const total = acts > 0 ? acts : (minsBonus > 0 ? 1 : 0);
+            if (total > 0) activity[k] = { actions: total };
+          });
+        }
+
+        return { version: 2, subjects, mocks, tasks, activity };
+      }
+
+      function loadState() {
+        try {
+          let rawText = localStorage.getItem(STORAGE_KEY);
+          if (!rawText) {
+            for (const legacyKey of LEGACY_STORAGE_KEYS) {
+              const found = localStorage.getItem(legacyKey);
+              if (found) {
+                rawText = found;
+                break;
+              }
+            }
+          }
+          if (rawText) {
+            const parsed = JSON.parse(rawText);
+            const clean = sanitizeState(parsed);
+            if (clean) return clean;
+          }
+        } catch (err) {
+          console.warn('Не удалось прочитать localStorage:', err);
+        }
+        return createDemoState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Не удалось сохранить состояние:', err);
+          showToast('Нет доступа к памяти браузера', 'wine');
+        }
+      }
+
+      function logActivity(count) {
+        const key = toDateKey(getTodayLocal());
+        if (!state.activity[key]) state.activity[key] = { actions: 0 };
+        state.activity[key].actions = Math.min(999, (state.activity[key].actions || 0) + (count || 1));
+      }
+
+      /* ----------------------------------------------------------------
+         ВЫЧИСЛЯЕМЫЕ МЕТРИКИ И ПОМОЩНИКИ ВЫБОРКИ
+         ---------------------------------------------------------------- */
+      function getSubjectById(id) {
+        return state.subjects.find(s => s.id === id) || null;
+      }
+
+      function getSubjectKimStats(subject) {
+        let done = 0;
+        let review = 0;
+        let notes = 0;
+        for (let i = 1; i <= subject.taskCount; i++) {
+          const entry = subject.kim[String(i)] || { status: 'none', note: '' };
+          if (entry.status === 'done') done++;
+          else if (entry.status === 'review') review++;
+          if (entry.note && entry.note.trim()) notes++;
+        }
+        const pct = subject.taskCount ? Math.round((done / subject.taskCount) * 100) : 0;
+        return { done, review, notes, total: subject.taskCount, pct };
+      }
+
+      function getLatestMockForSubject(subjectId) {
+        const list = state.mocks
+          .filter(m => m.subjectId === subjectId)
+          .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+        return list[0] || null;
+      }
+
+      function computeMetrics() {
+        let latestSum = 0;
+        let latestCount = 0;
+        let targetSum = 0;
+        let targetSumAll = 0;
+        let doneKim = 0;
+        let totalKim = 0;
+
+        state.subjects.forEach(s => {
+          const ks = getSubjectKimStats(s);
+          doneKim += ks.done;
+          totalKim += ks.total;
+          targetSumAll += s.targetScore;
+          const last = getLatestMockForSubject(s.id);
+          if (last) {
+            latestSum += last.score;
+            targetSum += s.targetScore;
+            latestCount++;
+          }
+        });
+
+        const activeTasks = state.tasks.filter(t => !t.done).length;
+        const doneTasks = state.tasks.filter(t => t.done).length;
+
+        const today = getTodayLocal();
+        const todayKey = toDateKey(today);
+        const hasToday = Boolean(state.activity[todayKey] && state.activity[todayKey].actions > 0);
+        let streak = 0;
+        for (let offset = hasToday ? 0 : 1; offset < 365; offset++) {
+          const k = toDateKey(addDays(today, -offset));
+          const entry = state.activity[k];
+          if (entry && entry.actions > 0) streak++;
+          else break;
+        }
+
+        let activeDays30 = 0;
+        let actions30 = 0;
+        for (let i = 0; i < 30; i++) {
+          const k = toDateKey(addDays(today, -i));
+          const entry = state.activity[k];
+          if (entry && entry.actions > 0) {
+            activeDays30++;
+            actions30 += entry.actions;
+          }
+        }
+
+        return {
+          avgScore: latestCount ? Math.round(latestSum / latestCount) : null,
+          avgTarget: latestCount ? Math.round(targetSum / latestCount) : null,
+          totalLatestScore: latestCount ? latestSum : null,
+          totalTargetScore: targetSumAll,
+          totalTargetWithMocks: targetSum,
+          subjectsWithMocks: latestCount,
+          kimPercent: totalKim ? Math.round((doneKim / totalKim) * 100) : 0,
+          doneKim,
+          totalKim,
+          activeTasks,
+          doneTasks,
+          streak,
+          activeDays30,
+          actions30
+        };
+      }
+
+      /* ----------------------------------------------------------------
+         TOAST-УВЕДОМЛЕНИЯ
+         ---------------------------------------------------------------- */
+      function showToast(message, tone) {
+        const pill = document.getElementById('toastPill');
+        const text = document.getElementById('toastText');
+        const dot = document.getElementById('toastDot');
+        if (!pill || !text || !dot) return;
+
+        text.textContent = message;
+        dot.className = 'w-1.5 h-1.5 rounded-full shrink-0 ' + (
+          tone === 'moss' ? 'bg-moss-400' :
+          tone === 'gilt' ? 'bg-gilt-400' : 'bg-wine-400'
+        );
+
+        pill.classList.add('is-visible');
+        if (toastTimerId) clearTimeout(toastTimerId);
+        toastTimerId = setTimeout(() => {
+          pill.classList.remove('is-visible');
+        }, 2600);
+      }
+
+      /* ----------------------------------------------------------------
+         МОДАЛЬНОЕ ОКНО (BOTTOM SHEET НА МОБИЛЬНЫХ)
+         ---------------------------------------------------------------- */
+      function openModal(html, key) {
+        const backdrop = document.getElementById('modalBackdrop');
+        const sheet = document.getElementById('modalSheet');
+        const body = document.getElementById('modalBody');
+        if (!backdrop || !body) return;
+
+        if (modalCloseTimerId) {
+          clearTimeout(modalCloseTimerId);
+          modalCloseTimerId = null;
+        }
+        activeModalKey = key || null;
+        body.innerHTML = html;
+        if (sheet) sheet.scrollTop = 0;
+        backdrop.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-open');
+
+        requestAnimationFrame(() => {
+          backdrop.classList.add('is-open');
+        });
+      }
+
+      function closeModal() {
+        const backdrop = document.getElementById('modalBackdrop');
+        const body = document.getElementById('modalBody');
+        if (!backdrop) return;
+
+        backdrop.classList.remove('is-open');
+        backdrop.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('modal-open');
+        activeModalKey = null;
+
+        if (modalCloseTimerId) clearTimeout(modalCloseTimerId);
+        modalCloseTimerId = setTimeout(() => {
+          if (body && !backdrop.classList.contains('is-open')) {
+            body.innerHTML = '';
+          }
+        }, 300);
+      }
+
+      function modalHeaderHtml(title, subtitle) {
+        return `
+          <div class="flex items-start justify-between gap-3 mb-5">
+            <div class="min-w-0">
+              <h2 class="font-serif text-[28px] leading-tight font-semibold text-bone-100">${escapeHtml(title)}</h2>
+              ${subtitle ? `<p class="text-xs text-bone-400 mt-1 break-anywhere">${escapeHtml(subtitle)}</p>` : ''}
+            </div>
+            <button type="button" data-close-modal class="lg-btn w-9 h-9 rounded-full flex items-center justify-center text-bone-300 hover:text-bone-100 shrink-0" aria-label="Закрыть">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="M18 6L6 18M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+        `;
+      }
+
+      function bindModalCloseButtons() {
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', closeModal);
+        });
+      }
+
+      /* ----------------------------------------------------------------
+         НАВИГАЦИЯ И СКОЛЬЗЯЩАЯ СТЕКЛЯННАЯ «ЛИНЗА»
+         ---------------------------------------------------------------- */
+      function renderNavChrome() {
+        const activeTasksCount = state.tasks.filter(t => !t.done).length;
+        const desktopNav = document.getElementById('desktopNav');
+        const mobileDock = document.getElementById('mobileDock');
+
+        if (desktopNav) {
+          desktopNav.querySelectorAll('button[data-nav]').forEach(el => el.remove());
+          NAV_ITEMS.forEach(item => {
+            const isActive = uiState.tab === item.id;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.nav = item.id;
+            btn.setAttribute('aria-current', isActive ? 'page' : 'false');
+            btn.className = `relative z-10 px-4 h-9 rounded-full text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+              isActive ? 'text-bone-100' : 'text-bone-300 hover:text-bone-100'
+            }`;
+            btn.innerHTML = `
+              <span>${escapeHtml(item.label)}</span>
+              ${item.id === 'tasks' && activeTasksCount > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-wine-600/35 border border-wine-400/25 text-bone-100 leading-none">${activeTasksCount}</span>` : ''}
+            `;
+            btn.addEventListener('click', () => switchTab(item.id));
+            desktopNav.appendChild(btn);
+          });
+        }
+
+        if (mobileDock) {
+          mobileDock.querySelectorAll('button[data-nav]').forEach(el => el.remove());
+          NAV_ITEMS.forEach(item => {
+            const isActive = uiState.tab === item.id;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.nav = item.id;
+            btn.setAttribute('aria-current', isActive ? 'page' : 'false');
+            btn.className = `relative z-10 flex-1 min-h-[50px] px-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors ${
+              isActive ? 'text-bone-100' : 'text-bone-400'
+            }`;
+            btn.innerHTML = `
+              <span class="relative inline-flex items-center justify-center">
+                ${item.icon}
+                ${item.id === 'tasks' && activeTasksCount > 0 ? `<span class="absolute -top-1 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-wine-500 text-[9px] font-semibold text-white flex items-center justify-center leading-none border border-black/40">${activeTasksCount > 99 ? '99' : activeTasksCount}</span>` : ''}
+              </span>
+              <span class="text-[10px] font-medium tracking-tight leading-none">${escapeHtml(item.shortLabel)}</span>
+            `;
+            btn.addEventListener('click', () => switchTab(item.id));
+            mobileDock.appendChild(btn);
+          });
+        }
+
+        requestAnimationFrame(() => updateNavLenses(false));
+      }
+
+      function updateNavLenses(instant) {
+        [
+          { navId: 'desktopNav', lensId: 'desktopNavLens' },
+          { navId: 'mobileDock', lensId: 'mobileNavLens' }
+        ].forEach(({ navId, lensId }) => {
+          const nav = document.getElementById(navId);
+          const lens = document.getElementById(lensId);
+          if (!nav || !lens) return;
+          const activeBtn = nav.querySelector(`button[data-nav="${uiState.tab}"]`);
+          if (!activeBtn || activeBtn.offsetWidth === 0) {
+            lens.classList.remove('is-ready');
+            return;
+          }
+          if (instant) lens.style.transition = 'none';
+          lens.style.width = `${activeBtn.offsetWidth}px`;
+          lens.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+          lens.classList.add('is-ready');
+          if (instant) {
+            void lens.offsetWidth;
+            lens.style.transition = '';
+          }
+        });
+      }
+
+      function switchTab(tabId) {
+        if (!NAV_ITEMS.some(n => n.id === tabId)) return;
+        if (uiState.tab === tabId) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        uiState.tab = tabId;
+        renderNavChrome();
+        renderView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* ----------------------------------------------------------------
+         ГЛАВНЫЙ РЕНДЕР ТЕКУЩЕЙ ВКЛАДКИ
+         ---------------------------------------------------------------- */
+      function renderView() {
+        const root = document.getElementById('viewRoot');
+        if (!root) return;
+
+        if (state.subjects.length && !getSubjectById(uiState.selectedSubjectId)) {
+          uiState.selectedSubjectId = state.subjects[0].id;
+        }
+        if (uiState.overviewChartFilter !== 'all' && !getSubjectById(uiState.overviewChartFilter)) {
+          uiState.overviewChartFilter = 'all';
+        }
+        if (uiState.mocksChartFilter !== 'all' && !getSubjectById(uiState.mocksChartFilter)) {
+          uiState.mocksChartFilter = 'all';
+        }
+        if (uiState.taskSubjectFilter !== 'all' && !getSubjectById(uiState.taskSubjectFilter)) {
+          uiState.taskSubjectFilter = 'all';
+        }
+
+        if (uiState.tab === 'overview') {
+          root.innerHTML = renderOverviewView();
+          bindOverviewEvents();
+          renderScoreChart('overviewChart', uiState.overviewChartFilter);
+          autoScrollHeatmapRight();
+        } else if (uiState.tab === 'subjects') {
+          root.innerHTML = renderSubjectsView();
+          bindSubjectsEvents();
+        } else if (uiState.tab === 'mocks') {
+          root.innerHTML = renderMocksView();
+          bindMocksEvents();
+          renderScoreChart('mocksChart', uiState.mocksChartFilter);
+        } else if (uiState.tab === 'tasks') {
+          root.innerHTML = renderTasksView();
+          bindTasksEvents();
+        }
+      }
+
+      /* ----------------------------------------------------------------
+         ВКЛАДКА 1: ОБЗОР
+         ---------------------------------------------------------------- */
+      function buildHeatmapData() {
+        const today = getTodayLocal();
+        const weeks = 16;
+        const totalDays = weeks * 7;
+        const start = addDays(today, -(totalDays - 1));
+        const dow = (start.getDay() + 6) % 7;
+        const alignedStart = addDays(start, -dow);
+        const totalCols = Math.ceil((Math.round((today.getTime() - alignedStart.getTime()) / 86400000) + 1) / 7);
+
+        const columns = [];
+        const monthLabels = [];
+        let lastMonth = -1;
+
+        for (let w = 0; w < totalCols; w++) {
+          const days = [];
+          let colMonthLabel = '';
+          for (let d = 0; d < 7; d++) {
+            const cur = addDays(alignedStart, w * 7 + d);
+            const isFuture = cur.getTime() > today.getTime();
+            const key = toDateKey(cur);
+            const acts = !isFuture && state.activity[key] ? (state.activity[key].actions || 0) : 0;
+            if (d === 0 && cur.getMonth() !== lastMonth && !isFuture) {
+              colMonthLabel = cur.toLocaleDateString('ru-RU', { month: 'short' }).replace('.', '');
+              lastMonth = cur.getMonth();
+            }
+            days.push({ key, acts, isFuture });
+          }
+          monthLabels.push(colMonthLabel);
+          columns.push(days);
+        }
+        return { columns, monthLabels };
+      }
+
+      function heatCellColor(acts, isFuture) {
+        if (isFuture) return 'transparent';
+        if (acts <= 0) return 'rgba(255, 255, 255, 0.035)';
+        if (acts === 1) return 'rgba(88, 52, 142, 0.36)';
+        if (acts === 2) return 'rgba(122, 74, 188, 0.54)';
+        if (acts <= 4) return 'rgba(164, 114, 228, 0.74)';
+        return 'rgba(218, 196, 250, 0.88)';
+      }
+
+      function renderCountdownBadge(examDate) {
+        const days = daysUntil(examDate);
+        if (days === null) return `<span class="text-[11px] text-bone-400">Дата не указана</span>`;
+        if (days < 0) return `<span class="text-[11px] text-bone-400">Прошёл</span>`;
+        if (days === 0) return `<span class="text-[11px] text-wine-400 font-medium">Сегодня</span>`;
+        if (days === 1) return `<span class="text-[11px] text-gilt-300 font-medium">Завтра</span>`;
+        return `<span class="text-[11px] ${days <= 30 ? 'text-wine-400' : 'text-bone-300'}">${days} ${pluralize(days, 'день', 'дня', 'дней')}</span>`;
+      }
+
+      function renderOverviewView() {
+        const m = computeMetrics();
+        const { columns, monthLabels } = buildHeatmapData();
+
+        const nearestSubject = state.subjects
+          .map(s => ({ s, d: daysUntil(s.examDate) }))
+          .filter(x => x.d !== null && x.d >= 0)
+          .sort((a, b) => a.d - b.d)[0] || null;
+
+        const greetingSubtitle = nearestSubject
+          ? `Ближайший экзамен: ${nearestSubject.s.name} через ${nearestSubject.d} ${pluralize(nearestSubject.d, 'день', 'дня', 'дней')}`
+          : 'Отслеживай прогресс в спокойном ритме';
+
+        const activeHeatInfo = uiState.selectedHeatDate
+          ? (() => {
+              const e = state.activity[uiState.selectedHeatDate] || { actions: 0 };
+              return `${formatFullDate(uiState.selectedHeatDate)} — действий: ${e.actions || 0}`;
+            })()
+          : 'Нажмите на клетку, чтобы увидеть детали дня';
+
+        const urgentTasks = state.tasks
+          .filter(t => !t.done)
+          .sort((a, b) => {
+            const pOrder = { high: 0, medium: 1, low: 2 };
+            return (pOrder[a.priority] ?? 2) - (pOrder[b.priority] ?? 2) || (a.dueDate || '9999').localeCompare(b.dueDate || '9999');
+          })
+          .slice(0, 3);
+
+        const sortedSubjects = [...state.subjects].sort((a, b) => a.examDate.localeCompare(b.examDate));
+
+        return `
+          <div class="stagger space-y-5 sm:space-y-7">
+            <section class="pt-1 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div class="min-w-0">
+                <p class="text-[11px] uppercase tracking-[0.22em] text-bone-400">Сводка подготовки</p>
+                <h1 class="font-serif text-[34px] sm:text-[42px] font-semibold text-bone-100 mt-1 leading-[1.08]">Обзор</h1>
+                <p class="text-[13px] text-bone-300 mt-1.5 break-anywhere">${escapeHtml(greetingSubtitle)}</p>
+              </div>
+              <div class="grid grid-cols-2 sm:flex items-center gap-2.5 shrink-0">
+                <button type="button" id="ovAddTaskBtn" class="lg-btn rounded-full px-4 h-11 sm:h-10 text-[13px] font-medium text-bone-100 inline-flex items-center justify-center gap-1.5">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  <span>Задача</span>
+                </button>
+                <button type="button" id="ovAddSubjectBtn" class="lg-btn-moss rounded-full px-4 h-11 sm:h-10 text-[13px] font-medium text-bone-100 inline-flex items-center justify-center gap-1.5">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  <span>Предмет</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="surface rounded-[24px] overflow-hidden">
+              <div class="grid grid-cols-2 sm:grid-cols-4">
+                <div class="col-span-2 sm:col-span-1 p-4 sm:p-5 hairline-b sm:border-b-0 sm:hairline-r flex sm:block items-center justify-between gap-4">
+                  <div>
+                    <p class="text-[11px] uppercase tracking-[0.16em] text-bone-400">Средний балл</p>
+                    <div class="flex items-baseline gap-1.5 mt-1.5 sm:mt-2">
+                      <span class="font-serif text-[38px] sm:text-[34px] font-semibold leading-none text-bone-100">${m.avgScore !== null ? m.avgScore : '—'}</span>
+                      <span class="text-xs text-bone-400">${m.avgTarget !== null ? `/ ${m.avgTarget}` : ''}</span>
+                    </div>
+                  </div>
+                  <p class="text-[12px] sm:text-[11px] text-bone-300 sm:text-bone-400 sm:mt-1.5 text-right sm:text-left">
+                    ${m.totalLatestScore !== null ? `Сумма: ${m.totalLatestScore} из ${m.totalTargetWithMocks}` : 'Добавь первый пробник'}
+                  </p>
+                </div>
+
+                <div class="p-4 sm:p-5 hairline-r hairline-b sm:border-b-0">
+                  <p class="text-[11px] uppercase tracking-[0.16em] text-bone-400">КИМ</p>
+                  <div class="flex items-baseline gap-1 mt-2">
+                    <span class="font-serif text-[34px] font-semibold leading-none text-moss-400">${m.kimPercent}</span>
+                    <span class="text-xs text-bone-400">%</span>
+                  </div>
+                  <p class="text-[11px] text-bone-400 mt-1.5">${m.doneKim} из ${m.totalKim} тем</p>
+                </div>
+
+                <div class="p-4 sm:p-5 hairline-b sm:border-b-0 sm:hairline-r">
+                  <p class="text-[11px] uppercase tracking-[0.16em] text-bone-400">Задачи</p>
+                  <div class="flex items-baseline gap-1.5 mt-2">
+                    <span class="font-serif text-[34px] font-semibold leading-none text-wine-400">${m.activeTasks}</span>
+                    <span class="text-xs text-bone-400">актив.</span>
+                  </div>
+                  <p class="text-[11px] text-bone-400 mt-1.5">Закрыто: ${m.doneTasks}</p>
+                </div>
+
+                <div class="col-span-2 sm:col-span-1 p-4 sm:p-5 hairline-t sm:border-t-0 flex sm:block items-center justify-between gap-4">
+                  <div>
+                    <p class="text-[11px] uppercase tracking-[0.16em] text-bone-400">Серия дней</p>
+                    <div class="flex items-baseline gap-1.5 mt-1.5 sm:mt-2">
+                      <span class="font-serif text-[34px] font-semibold leading-none text-gilt-300">${m.streak}</span>
+                      <span class="text-xs text-bone-400">${pluralize(m.streak, 'день', 'дня', 'дней')}</span>
+                    </div>
+                  </div>
+                  <p class="text-[11px] text-bone-400 sm:mt-1.5 text-right sm:text-left">${m.activeDays30} из 30 дней</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="surface rounded-[24px] p-4 sm:p-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                  <h2 class="font-serif text-[25px] sm:text-[26px] font-semibold text-bone-100 leading-tight">Динамика баллов</h2>
+                  <p class="text-xs text-bone-400 mt-0.5">Нажмите на точку для подробностей</p>
+                </div>
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-1 px-1">
+                  <button type="button" data-ov-filter="all" class="${uiState.overviewChartFilter === 'all' ? 'lg-chip-active text-bone-100' : 'lg-chip text-bone-300'} rounded-full px-3 h-8 text-xs font-medium whitespace-nowrap shrink-0">
+                    <span>Все</span>
+                  </button>
+                  ${state.subjects.map(s => `
+                    <button type="button" data-ov-filter="${escapeHtml(s.id)}" class="${uiState.overviewChartFilter === s.id ? 'lg-chip-active text-bone-100' : 'lg-chip text-bone-300'} rounded-full px-3 h-8 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                      <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${escapeHtml(s.color)}"></span>
+                      <span>${escapeHtml(s.name.split(' ')[0])}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+              <div id="overviewChart" class="relative w-full min-h-[210px] sm:min-h-[235px]"></div>
+            </section>
+
+            <section class="surface rounded-[24px] overflow-hidden">
+              <div class="px-4 sm:px-6 pt-5 pb-3 flex items-center justify-between gap-2 hairline-b">
+                <h2 class="font-serif text-[25px] sm:text-[26px] font-semibold text-bone-100 leading-tight">Предметы</h2>
+                <button type="button" data-goto-tab="subjects" class="text-xs text-bone-300 hover:text-bone-100 transition-colors inline-flex items-center gap-1 py-1">
+                  <span>Открыть КИМ</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+                </button>
+              </div>
+              ${sortedSubjects.length ? `
+                <div>
+                  ${sortedSubjects.map((s, idx) => {
+                    const ks = getSubjectKimStats(s);
+                    const last = getLatestMockForSubject(s.id);
+                    return `
+                      <button type="button" data-open-subject="${escapeHtml(s.id)}" class="w-full text-left px-4 sm:px-6 py-4 flex items-center gap-3.5 hover:bg-white/[0.025] active:bg-white/[0.04] transition-colors ${idx < sortedSubjects.length - 1 ? 'hairline-b' : ''}">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${escapeHtml(s.color)}; box-shadow: 0 0 12px ${hexToRgba(s.color, 0.55)};"></span>
+                        <div class="flex-1 min-w-0">
+                          <div class="flex items-baseline justify-between gap-2">
+                            <span class="text-[14px] font-medium text-bone-100 truncate">${escapeHtml(s.name)}</span>
+                            <span class="text-[13px] font-medium text-bone-100 shrink-0">${last ? `${last.score} <span class="text-bone-400 font-normal">/ ${s.targetScore}</span>` : `<span class="text-bone-400 font-normal">цель ${s.targetScore}</span>`}</span>
+                          </div>
+                          <div class="mt-2 h-1.5 rounded-full bg-white/[0.05] overflow-hidden">
+                            <div class="progress-fill h-full rounded-full" style="width:${ks.pct}%; background: linear-gradient(90deg, ${hexToRgba(s.color, 0.55)}, ${escapeHtml(s.color)});"></div>
+                          </div>
+                          <div class="flex items-center justify-between gap-2 mt-1.5">
+                            <span class="text-[11px] text-bone-400">КИМ: ${ks.done}/${ks.total} (${ks.pct}%)</span>
+                            <span class="shrink-0">${renderCountdownBadge(s.examDate)}</span>
+                          </div>
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              ` : `
+                <div class="p-8 sm:p-10 text-center">
+                  <p class="text-sm text-bone-300">Пока нет ни одного предмета</p>
+                  <button type="button" id="ovEmptyAddSubj" class="lg-btn-wine rounded-full px-5 h-10 text-xs font-medium text-bone-100 mt-4 inline-flex items-center gap-1.5">
+                    <span>Добавить первый предмет</span>
+                  </button>
+                </div>
+              `}
+            </section>
+
+            <section class="surface rounded-[24px] overflow-hidden">
+              <div class="px-4 sm:px-6 pt-5 pb-3 flex items-center justify-between gap-2 hairline-b">
+                <h2 class="font-serif text-[25px] sm:text-[26px] font-semibold text-bone-100 leading-tight">Ближайшие задачи</h2>
+                <button type="button" data-goto-tab="tasks" class="text-xs text-bone-300 hover:text-bone-100 transition-colors inline-flex items-center gap-1 py-1">
+                  <span>Все задачи</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+                </button>
+              </div>
+              ${urgentTasks.length ? `
+                <div>
+                  ${urgentTasks.map((t, idx) => renderTaskRowHtml(t, idx < urgentTasks.length - 1, true)).join('')}
+                </div>
+              ` : `
+                <div class="p-7 text-center">
+                  <p class="text-sm text-bone-400">Все задачи выполнены — отличный темп</p>
+                </div>
+              `}
+            </section>
+
+            <section class="surface rounded-[24px] p-4 sm:p-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-4">
+                <div>
+                  <h2 class="font-serif text-[25px] sm:text-[26px] font-semibold text-bone-100 leading-tight">Ритм подготовки</h2>
+                  <p id="heatInfoLabel" class="text-xs text-bone-400 mt-0.5">${escapeHtml(activeHeatInfo)}</p>
+                </div>
+                <div class="flex items-center gap-1.5 text-[10px] text-bone-400 shrink-0 mt-1 sm:mt-0">
+                  <span>Тише</span>
+                  <span class="w-2.5 h-2.5 rounded-[3px]" style="background:rgba(255,255,255,0.035)"></span>
+                  <span class="w-2.5 h-2.5 rounded-[3px]" style="background:rgba(88,52,142,0.36)"></span>
+                  <span class="w-2.5 h-2.5 rounded-[3px]" style="background:rgba(122,74,188,0.54)"></span>
+                  <span class="w-2.5 h-2.5 rounded-[3px]" style="background:rgba(164,114,228,0.74)"></span>
+                  <span class="w-2.5 h-2.5 rounded-[3px]" style="background:rgba(218,196,250,0.88)"></span>
+                  <span>Ярче</span>
+                </div>
+              </div>
+              <div id="heatmapScroller" class="overflow-x-auto no-scrollbar pb-1">
+                <div class="inline-flex gap-[5px] min-w-max">
+                  ${columns.map((col, colIdx) => `
+                    <div class="flex flex-col gap-[5px]">
+                      <span class="h-3.5 text-[9px] text-bone-400 leading-none select-none">${escapeHtml(monthLabels[colIdx] || '')}</span>
+                      ${col.map(cell => cell.isFuture
+                        ? `<span class="heat-cell"></span>`
+                        : `<button
+                            type="button"
+                            data-heat-date="${cell.key}"
+                            title="${escapeHtml(formatFullDate(cell.key))}: действий ${cell.acts}"
+                            aria-label="${escapeHtml(formatFullDate(cell.key))}: действий ${cell.acts}"
+                            class="heat-cell border ${uiState.selectedHeatDate === cell.key ? 'border-bone-100/80 scale-110' : 'border-white/[0.04]'}"
+                            style="background:${heatCellColor(cell.acts, false)}"></button>`
+                      ).join('')}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      /* ----------------------------------------------------------------
+         ВКЛАДКА 2: ПРЕДМЕТЫ И МАТРИЦА КИМ
+         ---------------------------------------------------------------- */
+      function renderSubjectsView() {
+        const current = getSubjectById(uiState.selectedSubjectId) || state.subjects[0] || null;
+
+        if (!current) {
+          return `
+            <div class="stagger space-y-6">
+              <section class="flex items-end justify-between gap-3 pt-1">
+                <div>
+                  <p class="text-[11px] uppercase tracking-[0.22em] text-bone-400">Кодификатор</p>
+                  <h1 class="font-serif text-[34px] sm:text-[40px] font-semibold text-bone-100 mt-1 leading-tight">Предметы</h1>
+                </div>
+              </section>
+              <section class="surface rounded-[24px] p-10 text-center">
+                <p class="text-sm text-bone-300">Добавьте предметы ЕГЭ, чтобы отмечать прогресс по каждому номеру КИМ</p>
+                <button type="button" id="subjAddBtn" class="lg-btn-wine rounded-full px-5 h-11 text-[13px] font-medium text-bone-100 mt-5 inline-flex items-center gap-1.5">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  <span>Добавить предмет</span>
+                </button>
+              </section>
+            </div>
+          `;
+        }
+
+        const ks = getSubjectKimStats(current);
+        const lastMock = getLatestMockForSubject(current.id);
+        const notesList = [];
+        for (let i = 1; i <= current.taskCount; i++) {
+          const entry = current.kim[String(i)];
+          if (entry && entry.note && entry.note.trim()) {
+            notesList.push({ num: i, status: entry.status, note: entry.note.trim() });
+          }
+        }
+
+        const tiles = [];
+        for (let i = 1; i <= current.taskCount; i++) {
+          const entry = current.kim[String(i)] || { status: 'none', note: '' };
+          const hasNote = Boolean(entry.note && entry.note.trim());
+          let tileClass = 'bg-white/[0.025] border-white/[0.07] text-bone-300';
+          if (entry.status === 'review') {
+            tileClass = 'bg-gilt-400/[0.14] border-gilt-300/35 text-gilt-300';
+          } else if (entry.status === 'done') {
+            tileClass = 'bg-moss-500/[0.22] border-moss-400/40 text-moss-400';
+          }
+          tiles.push(`
+            <button
+              type="button"
+              data-kim-num="${i}"
+              class="lg-tile aspect-square min-h-[42px] rounded-[13px] border text-[13px] font-medium flex items-center justify-center relative ${tileClass}"
+              aria-label="Задание №${i}, ${entry.status === 'done' ? 'освоено' : entry.status === 'review' ? 'повтор' : 'не начато'}${hasNote ? ', есть заметка' : ''}">
+              <span>${i}</span>
+              ${hasNote ? `<span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-wine-400"></span>` : ''}
+            </button>
+          `);
+        }
+
+        return `
+          <div class="stagger space-y-5 sm:space-y-6">
+            <section class="flex items-end justify-between gap-3 pt-1">
+              <div>
+                <p class="text-[11px] uppercase tracking-[0.22em] text-bone-400">Матрица КИМ</p>
+                <h1 class="font-serif text-[34px] sm:text-[40px] font-semibold text-bone-100 mt-1 leading-tight">Предметы</h1>
+              </div>
+              <button type="button" id="subjAddBtn" class="lg-btn-wine rounded-full px-4 h-10 text-xs sm:text-[13px] font-medium text-bone-100 inline-flex items-center gap-1.5 shrink-0">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Предмет</span>
+              </button>
+            </section>
+
+            <section class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+              ${state.subjects.map(s => `
+                <button type="button" data-select-subj="${escapeHtml(s.id)}" class="${s.id === current.id ? 'lg-chip-active text-bone-100' : 'lg-chip text-bone-300'} rounded-full px-4 h-10 text-[13px] font-medium inline-flex items-center gap-2 whitespace-nowrap shrink-0">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background:${escapeHtml(s.color)}"></span>
+                  <span>${escapeHtml(s.name)}</span>
+                </button>
+              `).join('')}
+            </section>
+
+            <section class="surface rounded-[24px] p-4 sm:p-6 space-y-5">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${escapeHtml(current.color)}; box-shadow: 0 0 12px ${hexToRgba(current.color, 0.55)};"></span>
+                    <h2 class="font-serif text-[28px] font-semibold text-bone-100 leading-tight break-anywhere">${escapeHtml(current.name)}</h2>
+                  </div>
+                  <p class="text-xs text-bone-400 mt-1">
+                    Экзамен: ${escapeHtml(formatFullDate(current.examDate))} · Цель: ${current.targetScore} б.${lastMock ? ` · Последний: ${lastMock.score} б.` : ''}
+                  </p>
+                </div>
+                <button type="button" id="editCurrentSubjBtn" class="lg-btn rounded-full px-3.5 h-9 text-xs font-medium text-bone-200 inline-flex items-center gap-1.5 shrink-0">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  <span>Изменить</span>
+                </button>
+              </div>
+
+              <div>
+                <div class="flex items-baseline justify-between text-xs mb-2">
+                  <span class="text-bone-300">Освоено <strong class="text-bone-100 font-medium">${ks.done}</strong> из ${ks.total}</span>
+                  <span class="font-medium text-moss-400">${ks.pct}%</span>
+                </div>
+                <div class="h-2 rounded-full bg-white/[0.05] overflow-hidden">
+                  <div class="progress-fill h-full rounded-full" style="width:${ks.pct}%; background: linear-gradient(90deg, ${hexToRgba(current.color, 0.55)}, ${escapeHtml(current.color)});"></div>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-bone-400 mt-3">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-[4px] bg-white/[0.05] border border-white/[0.12]"></span>Не начато (${ks.total - ks.done - ks.review})</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-[4px] bg-gilt-400/20 border border-gilt-300/40"></span>Повтор (${ks.review})</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-[4px] bg-moss-500/30 border border-moss-400/45"></span>Освоено (${ks.done})</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-wine-400"></span>Заметка (${ks.notes})</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 hairline-t">
+                <p class="text-xs text-bone-400">
+                  ${uiState.kimMode === 'status'
+                    ? 'Нажмите на номер: не начато → повтор → освоено'
+                    : 'Нажмите на номер, чтобы записать слабые места'}
+                </p>
+                <div class="lg-track rounded-full p-1 inline-flex self-start sm:self-auto">
+                  <button type="button" data-kim-mode="status" class="px-3.5 h-8 rounded-full text-xs font-medium transition-all ${uiState.kimMode === 'status' ? 'lg-lens text-bone-100' : 'text-bone-400 hover:text-bone-200'}">Статус</button>
+                  <button type="button" data-kim-mode="note" class="px-3.5 h-8 rounded-full text-xs font-medium transition-all ${uiState.kimMode === 'note' ? 'lg-lens text-bone-100' : 'text-bone-400 hover:text-bone-200'}">Заметки</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-6 sm:grid-cols-9 gap-2">
+                ${tiles.join('')}
+              </div>
+            </section>
+
+            ${notesList.length ? `
+              <section class="surface rounded-[24px] overflow-hidden">
+                <div class="px-4 sm:px-6 pt-5 pb-3 hairline-b">
+                  <h3 class="font-serif text-[23px] font-semibold text-bone-100">Заметки по заданиям</h3>
+                </div>
+                <div>
+                  ${notesList.map((item, idx) => `
+                    <button type="button" data-open-note="${item.num}" class="w-full text-left px-4 sm:px-6 py-3.5 flex items-start gap-3 hover:bg-white/[0.025] transition-colors ${idx < notesList.length - 1 ? 'hairline-b' : ''}">
+                      <span class="w-7 h-7 rounded-[9px] shrink-0 text-xs font-medium flex items-center justify-center border ${
+                        item.status === 'done' ? 'bg-moss-500/20 border-moss-400/35 text-moss-400' :
+                        item.status === 'review' ? 'bg-gilt-400/15 border-gilt-300/35 text-gilt-300' :
+                        'bg-white/[0.03] border-white/[0.1] text-bone-300'
+                      }">${item.num}</span>
+                      <p class="text-[13px] text-bone-200 leading-relaxed flex-1 min-w-0 break-anywhere">${escapeHtml(item.note)}</p>
+                    </button>
+                  `).join('')}
+                </div>
+              </section>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      /* ----------------------------------------------------------------
+         ВКЛАДКА 3: ПРОБНИКИ И ДИНАМИКА БАЛЛОВ
+         ---------------------------------------------------------------- */
+      function renderMocksView() {
+        const filtered = state.mocks
+          .filter(m => uiState.mocksChartFilter === 'all' || m.subjectId === uiState.mocksChartFilter)
+          .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+        const deltaMap = {};
+        state.subjects.forEach(s => {
+          const seq = state.mocks
+            .filter(m => m.subjectId === s.id)
+            .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+          seq.forEach((m, i) => {
+            deltaMap[m.id] = i > 0 ? m.score - seq[i - 1].score : null;
+          });
+        });
+
+        const avg = filtered.length ? Math.round(filtered.reduce((a, b) => a + b.score, 0) / filtered.length) : null;
+        const best = filtered.length ? Math.max(...filtered.map(m => m.score)) : null;
+
+        return `
+          <div class="stagger space-y-5 sm:space-y-6">
+            <section class="flex items-end justify-between gap-3 pt-1">
+              <div>
+                <p class="text-[11px] uppercase tracking-[0.22em] text-bone-400">Журнал результатов</p>
+                <h1 class="font-serif text-[34px] sm:text-[40px] font-semibold text-bone-100 mt-1 leading-tight">Пробники</h1>
+              </div>
+              <button type="button" id="mocksAddBtn" class="lg-btn-wine rounded-full px-4 h-10 text-xs sm:text-[13px] font-medium text-bone-100 inline-flex items-center gap-1.5 shrink-0">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Записать</span>
+              </button>
+            </section>
+
+            <section class="surface rounded-[24px] grid grid-cols-3 overflow-hidden">
+              <div class="p-4 sm:p-5 hairline-r text-center sm:text-left">
+                <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-bone-400">Всего</p>
+                <p class="font-serif text-[30px] sm:text-[34px] font-semibold text-bone-100 leading-none mt-1.5">${filtered.length}</p>
+              </div>
+              <div class="p-4 sm:p-5 hairline-r text-center sm:text-left">
+                <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-bone-400">Средний</p>
+                <p class="font-serif text-[30px] sm:text-[34px] font-semibold text-gilt-300 leading-none mt-1.5">${avg !== null ? avg : '—'}</p>
+              </div>
+              <div class="p-4 sm:p-5 text-center sm:text-left">
+                <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-bone-400">Лучший</p>
+                <p class="font-serif text-[30px] sm:text-[34px] font-semibold text-moss-400 leading-none mt-1.5">${best !== null ? best : '—'}</p>
+              </div>
+            </section>
+
+            <section class="surface rounded-[24px] p-4 sm:p-6">
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-4 -mx-1 px-1">
+                <button type="button" data-mocks-filter="all" class="${uiState.mocksChartFilter === 'all' ? 'lg-chip-active text-bone-100' : 'lg-chip text-bone-300'} rounded-full px-3.5 h-8 text-xs font-medium whitespace-nowrap shrink-0">
+                  <span>Все</span>
+                </button>
+                ${state.subjects.map(s => `
+                  <button type="button" data-mocks-filter="${escapeHtml(s.id)}" class="${uiState.mocksChartFilter === s.id ? 'lg-chip-active text-bone-100' : 'lg-chip text-bone-300'} rounded-full px-3.5 h-8 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${escapeHtml(s.color)}"></span>
+                    <span>${escapeHtml(s.name.split(' ')[0])}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <div id="mocksChart" class="relative w-full min-h-[215px] sm:min-h-[245px]"></div>
+            </section>
+
+            <section class="surface rounded-[24px] overflow-hidden">
+              <div class="px-4 sm:px-6 pt-5 pb-3 hairline-b">
+                <h2 class="font-serif text-[24px] font-semibold text-bone-100 leading-tight">История попыток</h2>
+              </div>
+              ${filtered.length ? `
+                <div>
+                  ${filtered.map((m, idx) => {
+                    const subj = getSubjectById(m.subjectId);
+                    const delta = deltaMap[m.id];
+                    const deltaHtml = delta === null
+                      ? ''
+                      : delta > 0
+                        ? `<span class="text-[11px] font-medium text-moss-400">+${delta}</span>`
+                        : delta < 0
+                          ? `<span class="text-[11px] font-medium text-wine-400">${delta}</span>`
+                          : `<span class="text-[11px] text-bone-400">0</span>`;
+                    return `
+                      <div class="px-4 sm:px-6 py-4 flex items-start gap-3 sm:gap-4 ${idx < filtered.length - 1 ? 'hairline-b' : ''}">
+                        <div class="w-12 shrink-0 text-center pt-0.5">
+                          <div class="font-serif text-[28px] font-semibold leading-none text-bone-100">${m.score}</div>
+                          <div class="mt-1">${deltaHtml}</div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span class="w-2 h-2 rounded-full shrink-0" style="background:${escapeHtml(subj ? subj.color : '#B48CE8')}"></span>
+                            <span class="text-[14px] font-medium text-bone-100">${escapeHtml(subj ? subj.name : 'Предмет')}</span>
+                            <span class="text-[11px] text-bone-400">${escapeHtml(formatShortDate(m.date))}</span>
+                            ${m.source ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.045] border border-white/[0.07] text-bone-300">${escapeHtml(m.source)}</span>` : ''}
+                            ${m.primaryScore !== null ? `<span class="text-[11px] text-bone-400">перв. ${m.primaryScore}</span>` : ''}
+                          </div>
+                          ${m.note ? `<p class="text-[12.5px] text-bone-300 mt-1.5 leading-relaxed break-anywhere">${escapeHtml(m.note)}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                          <button type="button" data-edit-mock="${escapeHtml(m.id)}" class="w-8 h-8 rounded-full flex items-center justify-center text-bone-400 hover:text-bone-100 hover:bg-white/[0.05] transition-colors" aria-label="Редактировать пробник">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                          </button>
+                          <button type="button" data-del-mock="${escapeHtml(m.id)}" class="w-8 h-8 rounded-full flex items-center justify-center text-bone-400 hover:text-wine-400 hover:bg-wine-900/30 transition-colors" aria-label="Удалить пробник">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+                          </button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : `
+                <div class="p-10 text-center">
+                  <p class="text-sm text-bone-400">Пока нет записанных пробников</p>
+                </div>
+              `}
+            </section>
+          </div>
+        `;
+      }
+
+      /* ----------------------------------------------------------------
+         ВКЛАДКА 4: ЗАДАЧИ
+         ---------------------------------------------------------------- */
+      function renderTaskRowHtml(t, hasBorder, compact) {
+        const subj = t.subjectId ? getSubjectById(t.subjectId) : null;
+        const dueDays = t.dueDate ? daysUntil(t.dueDate) : null;
+        const isOverdue = !t.done && dueDays !== null && dueDays < 0;
+        const pColor = t.priority === 'high' ? '#B48CE8' : t.priority === 'medium' ? '#D8C2A2' : '#65A88B';
+        const pLabel = t.priority === 'high' ? 'Важно' : t.priority === 'medium' ? 'Средне' : 'Спокойно';
+
+        return `
+          <div class="px-4 sm:px-6 py-3.5 flex items-start gap-3 ${hasBorder ? 'hairline-b' : ''} transition-colors ${t.done ? 'opacity-60' : ''}">
+            <button type="button" data-toggle-task="${escapeHtml(t.id)}" class="check-btn mt-0.5 ${t.done ? 'is-done' : ''}" aria-label="${t.done ? 'Вернуть задачу' : 'Отметить выполненной'}">
+              ${t.done ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D8F8EA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>` : ''}
+            </button>
+            <div class="flex-1 min-w-0">
+              <p class="text-[14px] leading-snug break-anywhere ${t.done ? 'line-through text-bone-400' : 'text-bone-100'}">${escapeHtml(t.title)}</p>
+              <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-1.5 text-[11px]">
+                <span class="inline-flex items-center gap-1 text-bone-300">
+                  <span class="w-1.5 h-1.5 rounded-full" style="background:${pColor}"></span>
+                  <span>${pLabel}</span>
+                </span>
+                ${subj ? `<span class="text-bone-400">${escapeHtml(subj.name.split(' ')[0])}</span>` : ''}
+                ${t.dueDate ? `<span class="${isOverdue ? 'text-wine-400 font-medium' : 'text-bone-400'}">${isOverdue ? 'Просрочено · ' : ''}${escapeHtml(formatShortDate(t.dueDate))}</span>` : ''}
+              </div>
+            </div>
+            ${!compact ? `
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button type="button" data-edit-task="${escapeHtml(t.id)}" class="w-8 h-8 rounded-full flex items-center justify-center text-bone-400 hover:text-bone-100 hover:bg-white/[0.05] transition-colors" aria-label="Редактировать задачу">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </button>
+                <button type="button" data-del-task="${escapeHtml(t.id)}" class="w-8 h-8 rounded-full flex items-center justify-center text-bone-400 hover:text-wine-400 hover:bg-wine-900/30 transition-colors" aria-label="Удалить задачу">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderTasksView() {
+        const filtered = state.tasks
+          .filter(t => {
+            if (uiState.taskStatusFilter === 'active' && t.done) return false;
+            if (uiState.taskStatusFilter === 'done' && !t.done) return false;
+            if (uiState.taskSubjectFilter !== 'all' && t.subjectId !== uiState.taskSubjectFilter) return false;
+            return true;
+          })
+          .sort((a, b) => {
+            if (a.done !== b.done) return a.done ? 1 : -1;
+            const pOrder = { high: 0, medium: 1, low: 2 };
+            return (pOrder[a.priority] ?? 2) - (pOrder[b.priority] ?? 2) || (a.dueDate || '9999').localeCompare(b.dueDate || '9999');
+          });
+
+        return `
+          <div class="stagger space-y-5 sm:space-y-6">
+            <section class="flex items-end justify-between gap-3 pt-1">
+              <div>
+                <p class="text-[11px] uppercase tracking-[0.22em] text-bone-400">Планировщик</p>
+                <h1 class="font-serif text-[34px] sm:text-[40px] font-semibold text-bone-100 mt-1 leading-tight">Задачи</h1>
+              </div>
+              <button type="button" id="tasksAddBtn" class="lg-btn-wine rounded-full px-4 h-10 text-xs sm:text-[13px] font-medium text-bone-100 inline-flex items-center gap-1.5 shrink-0">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Детально</span>
+              </button>
+            </section>
+
+            <form id="quickTaskForm" class="surface rounded-[22px] p-2.5 pl-4 flex items-center gap-2" novalidate>
+              <input id="quickTaskInput" type="text" maxlength="160" placeholder="Быстро добавить задачу…" class="flex-1 bg-transparent border-0 outline-none text-[14px] text-bone-100 placeholder:text-bone-400 min-w-0" />
+              <button type="submit" class="lg-btn rounded-full px-4 h-10 text-xs font-medium text-bone-100 shrink-0">
+                <span>Добавить</span>
+              </button>
+            </form>
+
+            <section class="surface rounded-[24px] overflow-hidden">
+              <div class="px-4 sm:px-5 py-3.5 hairline-b space-y-2.5">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                  <button type="button" data-task-status="active" class="${uiState.taskStatusFilter === 'active' ? 'lg-chip-active text-bone-100' : 'lg-chip text-bone-300'} rounded-full px-3.5 h-8 text-xs font-medium whitespace-nowrap shrink-0"><span>Активные</span></button>
+                  <button type="button" data-task-status="done" class="${uiState.taskStatusFilter === 'done' ? 'lg-chip-active text-bone-100' : 'lg-chip text-bone-300'} rounded-full px-3.5 h-8 text-xs font-medium whitespace-nowrap shrink-0"><span>Выполненные</span></button>
+                  <button type="button" data-task-status="all" class="${uiState.taskStatusFilter === 'all' ? 'lg-chip-active text-bone-100' : 'lg-chip text-bone-300'} rounded-full px-3.5 h-8 text-xs font-medium whitespace-nowrap shrink-0"><span>Все</span></button>
+                </div>
+                ${state.subjects.length ? `
+                  <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <button type="button" data-task-subj="all" class="${uiState.taskSubjectFilter === 'all' ? 'lg-chip-active text-bone-100' : 'lg-chip text-bone-400'} rounded-full px-3 h-7 text-[11px] font-medium whitespace-nowrap shrink-0"><span>Все предметы</span></button>
+                    ${state.subjects.map(s => `
+                      <button type="button" data-task-subj="${escapeHtml(s.id)}" class="${uiState.taskSubjectFilter === s.id ? 'lg-chip-active text-bone-100' : 'lg-chip text-bone-400'} rounded-full px-3 h-7 text-[11px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                        <span class="w-1.5 h-1.5 rounded-full" style="background:${escapeHtml(s.color)}"></span>
+                        <span>${escapeHtml(s.name.split(' ')[0])}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
+              ${filtered.length ? `
+                <div>
+                  ${filtered.map((t, idx) => renderTaskRowHtml(t, idx < filtered.length - 1, false)).join('')}
+                </div>
+              ` : `
+                <div class="p-10 text-center">
+                  <p class="text-sm text-bone-400">По выбранным фильтрам задач нет</p>
+                </div>
+              `}
+            </section>
+          </div>
+        `;
+      }
+
+      /* ----------------------------------------------------------------
+         ГРАФИК ДИНАМИКИ БАЛЛОВ (D3.JS + ЧИСТЫЙ SVG-ФОЛЛБЭК)
+         ---------------------------------------------------------------- */
+      function renderScoreChart(containerId, filterId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '';
+
+        const items = state.mocks
+          .filter(m => filterId === 'all' || m.subjectId === filterId)
+          .map(m => ({ ...m, parsedDate: parseDateKey(m.date) }))
+          .filter(m => m.parsedDate)
+          .sort((a, b) => a.parsedDate - b.parsedDate || a.id.localeCompare(b.id));
+
+        if (!items.length) {
+          container.innerHTML = `
+            <div class="h-[200px] flex flex-col items-center justify-center text-center px-4">
+              <p class="text-sm text-bone-300">Пока нет пробников для графика</p>
+              <p class="text-xs text-bone-400 mt-1">Нажмите «+ Пробник» в правом верхнем углу</p>
+            </div>
+          `;
+          return;
+        }
+
+        const rect = container.getBoundingClientRect();
+        const width = Math.max(260, Math.floor(rect.width || container.clientWidth || 640));
+        const height = window.innerWidth < 640 ? 210 : 235;
+        const margin = { top: 20, right: 18, bottom: 28, left: 32 };
+        const innerW = width - margin.left - margin.right;
+        const innerH = height - margin.top - margin.bottom;
+
+        if (typeof d3 === 'undefined') {
+          renderFallbackSvgChart(container, items, filterId, width, height, margin);
+          return;
+        }
+
+        const minScore = Math.max(0, Math.floor((d3.min(items, d => d.score) - 10) / 10) * 10);
+        const targetObj = filterId !== 'all' ? getSubjectById(filterId) : null;
+        const rawMax = Math.max(d3.max(items, d => d.score), targetObj ? targetObj.targetScore : 0, 80);
+        const maxScore = Math.min(100, Math.ceil((rawMax + 5) / 10) * 10);
+
+        const dateExtent = d3.extent(items, d => d.parsedDate);
+        const isSingleDate = dateExtent[0].getTime() === dateExtent[1].getTime();
+        const xDomain = isSingleDate
+          ? [addDays(dateExtent[0], -7), addDays(dateExtent[0], 7)]
+          : dateExtent;
+
+        const x = d3.scaleTime().domain(xDomain).range([0, innerW]);
+        const y = d3.scaleLinear().domain([minScore, maxScore]).range([innerH, 0]);
+
+        const svg = d3.select(container)
+          .append('svg')
+          .attr('width', '100%')
+          .attr('height', height)
+          .attr('viewBox', `0 0 ${width} ${height}`)
+          .style('overflow', 'visible');
+
+        const defs = svg.append('defs');
+        const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+        const yTicks = y.ticks(4);
+        g.selectAll('.grid-line')
+          .data(yTicks)
+          .join('line')
+          .attr('x1', 0).attr('x2', innerW)
+          .attr('y1', d => y(d)).attr('y2', d => y(d))
+          .attr('stroke', 'rgba(255,255,255,0.055)')
+          .attr('stroke-dasharray', '3,5');
+
+        g.selectAll('.y-label')
+          .data(yTicks)
+          .join('text')
+          .attr('x', -8)
+          .attr('y', d => y(d) + 3.5)
+          .attr('text-anchor', 'end')
+          .attr('fill', '#686172')
+          .attr('font-size', '10px')
+          .text(d => d);
+
+        const tickCount = width < 400 ? 4 : 6;
+        g.selectAll('.x-label')
+          .data(isSingleDate ? [dateExtent[0]] : x.ticks(tickCount))
+          .join('text')
+          .attr('x', d => x(d))
+          .attr('y', innerH + 20)
+          .attr('text-anchor', 'middle')
+          .attr('fill', '#686172')
+          .attr('font-size', '10px')
+          .text(d => d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', ''));
+
+        if (targetObj) {
+          const ty = y(targetObj.targetScore);
+          g.append('line')
+            .attr('x1', 0).attr('x2', innerW)
+            .attr('y1', ty).attr('y2', ty)
+            .attr('stroke', 'rgba(216,194,162,0.45)')
+            .attr('stroke-width', 1.2)
+            .attr('stroke-dasharray', '5,5');
+
+          g.append('text')
+            .attr('x', innerW)
+            .attr('y', Math.max(10, ty - 5))
+            .attr('text-anchor', 'end')
+            .attr('fill', '#D8C2A2')
+            .attr('font-size', '10px')
+            .text(`Цель ${targetObj.targetScore}`);
+        }
+
+        const groups = d3.groups(items, d => d.subjectId);
+        const lineGen = d3.line()
+          .x(d => x(d.parsedDate))
+          .y(d => y(d.score))
+          .curve(d3.curveMonotoneX);
+
+        groups.forEach(([subjectId, pts], idx) => {
+          const subj = getSubjectById(subjectId);
+          const color = subj ? subj.color : '#B48CE8';
+
+          if (filterId !== 'all' && pts.length >= 2) {
+            const gradId = `areaGrad_${containerId}_${idx}`;
+            const grad = defs.append('linearGradient')
+              .attr('id', gradId)
+              .attr('x1', 0).attr('x2', 0)
+              .attr('y1', 0).attr('y2', 1);
+            grad.append('stop').attr('offset', '0%').attr('stop-color', color).attr('stop-opacity', 0.24);
+            grad.append('stop').attr('offset', '100%').attr('stop-color', color).attr('stop-opacity', 0);
+
+            const areaGen = d3.area()
+              .x(d => x(d.parsedDate))
+              .y0(innerH)
+              .y1(d => y(d.score))
+              .curve(d3.curveMonotoneX);
+
+            g.append('path')
+              .datum(pts)
+              .attr('fill', `url(#${gradId})`)
+              .attr('d', areaGen)
+              .style('opacity', 0)
+              .transition()
+              .duration(650)
+              .ease(d3.easeCubicOut)
+              .style('opacity', 1);
+          }
+
+          if (pts.length >= 2) {
+            const path = g.append('path')
+              .datum(pts)
+              .attr('fill', 'none')
+              .attr('stroke', color)
+              .attr('stroke-width', filterId === 'all' ? 2 : 2.5)
+              .attr('stroke-linecap', 'round')
+              .attr('d', lineGen);
+
+            const node = path.node();
+            if (node && typeof node.getTotalLength === 'function') {
+              const len = node.getTotalLength();
+              path
+                .attr('stroke-dasharray', `${len} ${len}`)
+                .attr('stroke-dashoffset', len)
+                .transition()
+                .duration(760)
+                .delay(idx * 80)
+                .ease(d3.easeCubicOut)
+                .attr('stroke-dashoffset', 0);
+            }
+          }
+        });
+
+        const tooltip = d3.select(container)
+          .append('div')
+          .attr('class', 'chart-tooltip lg-dock rounded-2xl px-3 py-2 text-[11px] text-bone-100');
+
+        let pinnedId = null;
+        function showTip(event, d) {
+          const subj = getSubjectById(d.subjectId);
+          const color = subj ? subj.color : '#B48CE8';
+          const px = margin.left + x(d.parsedDate);
+          const py = margin.top + y(d.score);
+          const clampedLeft = Math.max(66, Math.min(width - 66, px));
+
+          tooltip.html(`
+            <div class="flex items-center gap-1.5 font-medium">
+              <span class="w-1.5 h-1.5 rounded-full" style="background:${escapeHtml(color)}"></span>
+              <span>${escapeHtml(subj ? subj.name.split(' ')[0] : 'Балл')}: ${d.score}</span>
+            </div>
+            <div class="text-[10px] text-bone-400 mt-0.5">${escapeHtml(formatShortDate(d.date))}${d.source ? ` · ${escapeHtml(d.source)}` : ''}</div>
+          `)
+            .style('left', `${clampedLeft}px`)
+            .style('top', `${Math.max(46, py)}px`)
+            .classed('is-visible', true);
+        }
+
+        function hideTip() {
+          tooltip.classed('is-visible', false);
+          pinnedId = null;
+        }
+
+        g.selectAll('.dot-vis')
+          .data(items)
+          .join('circle')
+          .attr('cx', d => x(d.parsedDate))
+          .attr('cy', d => y(d.score))
+          .attr('r', 0)
+          .attr('fill', '#040307')
+          .attr('stroke', d => {
+            const s = getSubjectById(d.subjectId);
+            return s ? s.color : '#B48CE8';
+          })
+          .attr('stroke-width', 2.2)
+          .style('pointer-events', 'none')
+          .transition()
+          .duration(360)
+          .delay((_, i) => 120 + i * 35)
+          .ease(d3.easeCubicOut)
+          .attr('r', 4.5);
+
+        g.selectAll('.dot-hit')
+          .data(items)
+          .join('circle')
+          .attr('cx', d => x(d.parsedDate))
+          .attr('cy', d => y(d.score))
+          .attr('r', 18)
+          .attr('fill', 'transparent')
+          .style('cursor', 'pointer')
+          .on('pointerenter', function (event, d) {
+            if (event.pointerType === 'mouse') showTip(event, d);
+          })
+          .on('pointerleave', function (event) {
+            if (event.pointerType === 'mouse' && !pinnedId) hideTip();
+          })
+          .on('click', function (event, d) {
+            event.stopPropagation();
+            if (pinnedId === d.id) hideTip();
+            else {
+              pinnedId = d.id;
+              showTip(event, d);
+            }
+          });
+
+        svg.on('click', hideTip);
+      }
+
+      function renderFallbackSvgChart(container, items, filterId, width, height, margin) {
+        const innerW = width - margin.left - margin.right;
+        const innerH = height - margin.top - margin.bottom;
+        const minS = Math.max(0, Math.min(...items.map(d => d.score)) - 10);
+        const maxS = 100;
+        const times = items.map(d => d.parsedDate.getTime());
+        const minT = Math.min(...times);
+        const maxT = Math.max(...times);
+        const xPos = t => minT === maxT ? innerW / 2 : ((t - minT) / (maxT - minT)) * innerW;
+        const yPos = s => innerH - ((s - minS) / Math.max(1, maxS - minS)) * innerH;
+
+        const targetObj = filterId !== 'all' ? getSubjectById(filterId) : null;
+        const targetLine = targetObj
+          ? `<line x1="0" x2="${innerW}" y1="${yPos(targetObj.targetScore).toFixed(1)}" y2="${yPos(targetObj.targetScore).toFixed(1)}" stroke="rgba(216,194,162,0.45)" stroke-dasharray="5,5" />`
+          : '';
+
+        const bySubj = {};
+        items.forEach(m => {
+          if (!bySubj[m.subjectId]) bySubj[m.subjectId] = [];
+          bySubj[m.subjectId].push(m);
+        });
+
+        let paths = '';
+        Object.entries(bySubj).forEach(([sid, pts]) => {
+          const s = getSubjectById(sid);
+          const color = s ? s.color : '#B48CE8';
+          if (pts.length >= 2) {
+            const dStr = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xPos(p.parsedDate.getTime()).toFixed(1)},${yPos(p.score).toFixed(1)}`).join(' ');
+            paths += `<path d="${dStr}" fill="none" stroke="${escapeHtml(color)}" stroke-width="2.2" stroke-linecap="round" />`;
+          }
+          pts.forEach(p => {
+            paths += `<circle cx="${xPos(p.parsedDate.getTime()).toFixed(1)}" cy="${yPos(p.score).toFixed(1)}" r="4.5" fill="#040307" stroke="${escapeHtml(color)}" stroke-width="2" />`;
+          });
+        });
+
+        container.innerHTML = `
+          <svg width="100%" height="${height}" viewBox="0 0 ${width} ${height}">
+            <g transform="translate(${margin.left},${margin.top})">
+              <line x1="0" x2="${innerW}" y1="${innerH}" y2="${innerH}" stroke="rgba(255,255,255,0.08)" />
+              <line x1="0" x2="${innerW}" y1="0" y2="0" stroke="rgba(255,255,255,0.05)" stroke-dasharray="3,5" />
+              <text x="-8" y="4" text-anchor="end" fill="#686172" font-size="10">${maxS}</text>
+              <text x="-8" y="${innerH + 3}" text-anchor="end" fill="#686172" font-size="10">${minS}</text>
+              ${targetLine}
+              ${paths}
+            </g>
+          </svg>
+        `;
+      }
+
+      function autoScrollHeatmapRight() {
+        const scroller = document.getElementById('heatmapScroller');
+        if (scroller) {
+          requestAnimationFrame(() => {
+            scroller.scrollLeft = scroller.scrollWidth;
+          });
+        }
+      }
+
+      /* ----------------------------------------------------------------
+         МОДАЛЬНЫЕ ОКНА: ПРЕДМЕТ, ПРОБНИК, ЗАДАЧА, ЗАМЕТКА КИМ, ДАННЫЕ
+         ---------------------------------------------------------------- */
+      function openSubjectModal(editId) {
+        const existing = editId ? getSubjectById(editId) : null;
+        let selectedColor = existing ? existing.color : ACCENT_PALETTE[0].hex;
+
+        openModal(`
+          ${modalHeaderHtml(existing ? 'Изменить предмет' : 'Новый предмет', existing ? existing.name : 'Можно выбрать готовый шаблон ЕГЭ-2027')}
+          ${!existing ? `
+            <div class="mb-4">
+              <p class="text-[11px] uppercase tracking-[0.16em] text-bone-400 mb-2">Пресеты ЕГЭ-2027</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${SUBJECT_PRESETS.map((p, idx) => `
+                  <button type="button" data-preset-idx="${idx}" class="lg-chip rounded-full px-3 h-8 text-xs text-bone-200 hover:text-bone-100">${escapeHtml(p.short)}</button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+          <form id="subjectForm" class="space-y-4" novalidate>
+            <div>
+              <label class="block text-xs text-bone-300 mb-1.5" for="subjNameInput">Название</label>
+              <input id="subjNameInput" type="text" maxlength="60" class="field" placeholder="Например, Русский язык" value="${escapeHtml(existing ? existing.name : '')}" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-bone-300 mb-1.5" for="subjTargetInput">Цель (баллов)</label>
+                <input id="subjTargetInput" type="number" min="0" max="100" class="field" value="${existing ? existing.targetScore : 85}" />
+              </div>
+              <div>
+                <label class="block text-xs text-bone-300 mb-1.5" for="subjCountInput">Заданий КИМ</label>
+                <input id="subjCountInput" type="number" min="1" max="60" class="field" value="${existing ? existing.taskCount : 27}" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-bone-300 mb-1.5" for="subjDateInput">Дата экзамена</label>
+              <input id="subjDateInput" type="date" class="field" value="${escapeHtml(existing ? existing.examDate : '2027-06-04')}" />
+            </div>
+            <div>
+              <p class="text-xs text-bone-300 mb-2">Оттенок акцента</p>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                ${ACCENT_PALETTE.map(c => `
+                  <button type="button" data-pick-color="${c.hex}" aria-label="${escapeHtml(c.label)}" class="w-8 h-8 rounded-full border-2 transition-transform ${selectedColor.toLowerCase() === c.hex.toLowerCase() ? 'border-bone-100 scale-110' : 'border-transparent'}" style="background:${c.hex}"></button>
+                `).join('')}
+              </div>
+            </div>
+            <p id="subjFormError" class="text-xs text-wine-400 hidden"></p>
+            <div class="flex items-center gap-2.5 pt-2">
+              ${existing ? `<button type="button" id="deleteSubjBtn" class="lg-btn rounded-full px-4 h-11 text-xs font-medium text-wine-400"><span>Удалить</span></button>` : ''}
+              <button type="submit" class="lg-btn-wine rounded-full flex-1 h-11 text-[13px] font-medium text-bone-100"><span>${existing ? 'Сохранить' : 'Добавить предмет'}</span></button>
+            </div>
+          </form>
+        `, 'subject');
+
+        bindModalCloseButtons();
+
+        document.querySelectorAll('[data-preset-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = SUBJECT_PRESETS[Number(btn.dataset.presetIdx)];
+            if (!p) return;
+            document.getElementById('subjNameInput').value = p.name;
+            document.getElementById('subjTargetInput').value = p.targetScore;
+            document.getElementById('subjCountInput').value = p.taskCount;
+            document.getElementById('subjDateInput').value = p.examDate;
+            selectedColor = p.color;
+            document.querySelectorAll('[data-pick-color]').forEach(sw => {
+              const isMatch = sw.dataset.pickColor.toLowerCase() === selectedColor.toLowerCase();
+              sw.classList.toggle('border-bone-100', isMatch);
+              sw.classList.toggle('scale-110', isMatch);
+              sw.classList.toggle('border-transparent', !isMatch);
+            });
+          });
+        });
+
+        document.querySelectorAll('[data-pick-color]').forEach(sw => {
+          sw.addEventListener('click', () => {
+            selectedColor = sw.dataset.pickColor;
+            document.querySelectorAll('[data-pick-color]').forEach(x => {
+              const active = x === sw;
+              x.classList.toggle('border-bone-100', active);
+              x.classList.toggle('scale-110', active);
+              x.classList.toggle('border-transparent', !active);
+            });
+          });
+        });
+
+        const delBtn = document.getElementById('deleteSubjBtn');
+        if (delBtn && existing) {
+          let armed = false;
+          delBtn.addEventListener('click', () => {
+            if (!armed) {
+              armed = true;
+              delBtn.innerHTML = '<span>Точно удалить?</span>';
+              return;
+            }
+            state.subjects = state.subjects.filter(s => s.id !== existing.id);
+            state.mocks = state.mocks.filter(m => m.subjectId !== existing.id);
+            state.tasks = state.tasks.map(t => t.subjectId === existing.id ? { ...t, subjectId: null } : t);
+            if (uiState.selectedSubjectId === existing.id) {
+              uiState.selectedSubjectId = state.subjects[0] ? state.subjects[0].id : null;
+            }
+            saveState();
+            closeModal();
+            renderNavChrome();
+            renderView();
+            showToast('Предмет удалён', 'wine');
+          });
+        }
+
+        document.getElementById('subjectForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const errEl = document.getElementById('subjFormError');
+          const name = document.getElementById('subjNameInput').value.trim();
+          const targetScore = clampNumber(document.getElementById('subjTargetInput').value, 0, 100, -1);
+          const taskCount = clampNumber(document.getElementById('subjCountInput').value, 1, 60, -1);
+          const examDate = document.getElementById('subjDateInput').value;
+
+          if (!name) {
+            errEl.textContent = 'Введите название предмета';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (targetScore < 0 || taskCount < 1) {
+            errEl.textContent = 'Проверьте корректность цели (0–100) и числа заданий (1–60)';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          if (existing) {
+            existing.name = name;
+            existing.targetScore = targetScore;
+            existing.taskCount = taskCount;
+            existing.examDate = parseDateKey(examDate) ? examDate : existing.examDate;
+            existing.color = selectedColor;
+            for (let i = 1; i <= taskCount; i++) {
+              if (!existing.kim[String(i)]) existing.kim[String(i)] = { status: 'none', note: '' };
+            }
+            saveState();
+            closeModal();
+            renderView();
+            showToast('Предмет обновлён', 'moss');
+          } else {
+            const newSubj = {
+              id: uid('subj'),
+              name,
+              targetScore,
+              taskCount,
+              examDate: parseDateKey(examDate) ? examDate : '2027-06-04',
+              color: selectedColor,
+              kim: buildKimMap(taskCount, [], [], {})
+            };
+            state.subjects.push(newSubj);
+            uiState.selectedSubjectId = newSubj.id;
+            logActivity(1);
+            saveState();
+            closeModal();
+            renderView();
+            showToast('Предмет добавлен', 'moss');
+          }
+        });
+      }
+
+      function openMockModal(editId) {
+        if (!state.subjects.length) {
+          showToast('Сначала добавьте хотя бы один предмет', 'gilt');
+          openSubjectModal(null);
+          return;
+        }
+        const existing = editId ? state.mocks.find(m => m.id === editId) : null;
+        const defaultSubj = existing ? existing.subjectId : (uiState.tab === 'subjects' && uiState.selectedSubjectId ? uiState.selectedSubjectId : state.subjects[0].id);
+
+        openModal(`
+          ${modalHeaderHtml(existing ? 'Изменить пробник' : 'Новый пробник', 'Запиши результат и заметку по ошибкам')}
+          <form id="mockForm" class="space-y-4" novalidate>
+            <div>
+              <label class="block text-xs text-bone-300 mb-1.5" for="mockSubjInput">Предмет</label>
+              <select id="mockSubjInput" class="field">
+                ${state.subjects.map(s => `<option value="${escapeHtml(s.id)}" ${s.id === defaultSubj ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-bone-300 mb-1.5" for="mockScoreInput">Тестовый балл</label>
+                <input id="mockScoreInput" type="number" min="0" max="100" class="field" placeholder="0–100" value="${existing ? existing.score : ''}" />
+              </div>
+              <div>
+                <label class="block text-xs text-bone-300 mb-1.5" for="mockPrimaryInput">Первичный (необяз.)</label>
+                <input id="mockPrimaryInput" type="number" min="0" max="200" class="field" placeholder="—" value="${existing && existing.primaryScore !== null ? existing.primaryScore : ''}" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-bone-300 mb-1.5" for="mockDateInput">Дата</label>
+                <input id="mockDateInput" type="date" class="field" value="${escapeHtml(existing ? existing.date : toDateKey(getTodayLocal()))}" />
+              </div>
+              <div>
+                <label class="block text-xs text-bone-300 mb-1.5" for="mockSourceInput">Источник</label>
+                <input id="mockSourceInput" type="text" maxlength="48" class="field" placeholder="ФИПИ, Статград..." value="${escapeHtml(existing ? existing.source : '')}" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-bone-300 mb-1.5" for="mockNoteInput">Ошибки и выводы</label>
+              <textarea id="mockNoteInput" rows="3" maxlength="500" class="field resize-none" placeholder="Что получилось хорошо, на чём потерял баллы">${escapeHtml(existing ? existing.note : '')}</textarea>
+            </div>
+            <p id="mockFormError" class="text-xs text-wine-400 hidden"></p>
+            <button type="submit" class="lg-btn-wine rounded-full w-full h-11 text-[13px] font-medium text-bone-100 mt-1">
+              <span>${existing ? 'Сохранить изменения' : 'Записать пробник'}</span>
+            </button>
+          </form>
+        `, 'mock');
+
+        bindModalCloseButtons();
+
+        document.getElementById('mockForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const errEl = document.getElementById('mockFormError');
+          const subjectId = document.getElementById('mockSubjInput').value;
+          const rawScore = document.getElementById('mockScoreInput').value;
+          const rawPrimary = document.getElementById('mockPrimaryInput').value;
+          const dateVal = document.getElementById('mockDateInput').value;
+          const source = document.getElementById('mockSourceInput').value.trim();
+          const note = document.getElementById('mockNoteInput').value.trim();
+
+          if (rawScore === '' || !Number.isFinite(Number(rawScore)) || Number(rawScore) < 0 || Number(rawScore) > 100) {
+            errEl.textContent = 'Укажите тестовый балл от 0 до 100';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          const score = clampNumber(rawScore, 0, 100, 0);
+          const primaryScore = rawPrimary === '' ? null : clampNumber(rawPrimary, 0, 200, null);
+          const date = parseDateKey(dateVal) ? dateVal : toDateKey(getTodayLocal());
+
+          if (existing) {
+            existing.subjectId = subjectId;
+            existing.score = score;
+            existing.primaryScore = primaryScore;
+            existing.date = date;
+            existing.source = source;
+            existing.note = note;
+            saveState();
+            closeModal();
+            renderView();
+            showToast('Пробник обновлён', 'moss');
+          } else {
+            state.mocks.push({
+              id: uid('mock'),
+              subjectId,
+              score,
+              primaryScore,
+              date,
+              source,
+              note
+            });
+            logActivity(2);
+            saveState();
+            closeModal();
+            renderView();
+            showToast(`Записано: ${score} б.`, 'moss');
+          }
+        });
+      }
+
+      function openTaskModal(editId) {
+        const existing = editId ? state.tasks.find(t => t.id === editId) : null;
+
+        openModal(`
+          ${modalHeaderHtml(existing ? 'Изменить задачу' : 'Новая задача', 'Короткая конкретная цель лучше всего продвигает прогресс')}
+          <form id="taskForm" class="space-y-4" novalidate>
+            <div>
+              <label class="block text-xs text-bone-300 mb-1.5" for="taskTitleInput">Что нужно сделать</label>
+              <input id="taskTitleInput" type="text" maxlength="160" class="field" placeholder="Например, решить 10 задач №15" value="${escapeHtml(existing ? existing.title : '')}" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-bone-300 mb-1.5" for="taskSubjInput">Предмет</label>
+                <select id="taskSubjInput" class="field">
+                  <option value="">Без предмета</option>
+                  ${state.subjects.map(s => `<option value="${escapeHtml(s.id)}" ${existing && existing.subjectId === s.id ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-bone-300 mb-1.5" for="taskPrioInput">Приоритет</label>
+                <select id="taskPrioInput" class="field">
+                  <option value="high" ${existing && existing.priority === 'high' ? 'selected' : ''}>Важно</option>
+                  <option value="medium" ${!existing || existing.priority === 'medium' ? 'selected' : ''}>Средне</option>
+                  <option value="low" ${existing && existing.priority === 'low' ? 'selected' : ''}>Спокойно</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-bone-300 mb-1.5" for="taskDateInput">Срок (необязательно)</label>
+              <input id="taskDateInput" type="date" class="field" value="${escapeHtml(existing ? existing.dueDate : '')}" />
+            </div>
+            <p id="taskFormError" class="text-xs text-wine-400 hidden"></p>
+            <button type="submit" class="lg-btn-wine rounded-full w-full h-11 text-[13px] font-medium text-bone-100 mt-1">
+              <span>${existing ? 'Сохранить' : 'Добавить задачу'}</span>
+            </button>
+          </form>
+        `, 'task');
+
+        bindModalCloseButtons();
+
+        document.getElementById('taskForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const errEl = document.getElementById('taskFormError');
+          const title = document.getElementById('taskTitleInput').value.trim();
+          const subjectId = document.getElementById('taskSubjInput').value || null;
+          const priority = document.getElementById('taskPrioInput').value;
+          const dueDate = document.getElementById('taskDateInput').value;
+
+          if (!title) {
+            errEl.textContent = 'Напишите текст задачи';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          if (existing) {
+            existing.title = title;
+            existing.subjectId = subjectId;
+            existing.priority = ['high', 'medium', 'low'].includes(priority) ? priority : 'medium';
+            existing.dueDate = parseDateKey(dueDate) ? dueDate : '';
+            saveState();
+            closeModal();
+            renderNavChrome();
+            renderView();
+            showToast('Задача обновлена', 'moss');
+          } else {
+            state.tasks.push({
+              id: uid('task'),
+              title,
+              subjectId,
+              priority: ['high', 'medium', 'low'].includes(priority) ? priority : 'medium',
+              dueDate: parseDateKey(dueDate) ? dueDate : '',
+              done: false
+            });
+            logActivity(1);
+            saveState();
+            closeModal();
+            renderNavChrome();
+            renderView();
+            showToast('Задача добавлена', 'moss');
+          }
+        });
+      }
+
+      function openKimNoteModal(subjectId, num) {
+        const subject = getSubjectById(subjectId);
+        if (!subject) return;
+        const entry = subject.kim[String(num)] || { status: 'none', note: '' };
+        let chosenStatus = entry.status;
+
+        openModal(`
+          ${modalHeaderHtml(`Задание №${num}`, subject.name)}
+          <form id="kimNoteForm" class="space-y-4" novalidate>
+            <div>
+              <p class="text-xs text-bone-300 mb-2">Статус задания</p>
+              <div class="grid grid-cols-3 gap-2">
+                ${[
+                  { id: 'none', label: 'Не начато' },
+                  { id: 'review', label: 'Повтор' },
+                  { id: 'done', label: 'Освоено' }
+                ].map(st => `
+                  <button type="button" data-note-status="${st.id}" class="h-10 rounded-full text-xs font-medium transition-all ${chosenStatus === st.id ? 'lg-chip-active text-bone-100' : 'lg-chip text-bone-300'}">${st.label}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-bone-300 mb-1.5" for="kimNoteText">Заметка о слабых местах</label>
+              <textarea id="kimNoteText" rows="4" maxlength="600" class="field resize-none" placeholder="Какие формулы, правила или ловушки важно помнить">${escapeHtml(entry.note || '')}</textarea>
+            </div>
+            <button type="submit" class="lg-btn-wine rounded-full w-full h-11 text-[13px] font-medium text-bone-100">
+              <span>Сохранить заметку</span>
+            </button>
+          </form>
+        `, 'kimNote');
+
+        bindModalCloseButtons();
+
+        document.querySelectorAll('[data-note-status]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            chosenStatus = btn.dataset.noteStatus;
+            document.querySelectorAll('[data-note-status]').forEach(b => {
+              const active = b.dataset.noteStatus === chosenStatus;
+              b.className = `h-10 rounded-full text-xs font-medium transition-all ${active ? 'lg-chip-active text-bone-100' : 'lg-chip text-bone-300'}`;
+            });
+          });
+        });
+
+        document.getElementById('kimNoteForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const note = document.getElementById('kimNoteText').value.trim();
+          const prevStatus = entry.status;
+          subject.kim[String(num)] = { status: chosenStatus, note };
+          if (chosenStatus !== prevStatus || note !== (entry.note || '')) {
+            logActivity(1);
+          }
+          saveState();
+          closeModal();
+          renderView();
+          showToast(`Заметка к №${num} сохранена`, 'moss');
+        });
+      }
+
+      function openDataModal() {
+        openModal(`
+          ${modalHeaderHtml('Данные', 'Всё хранится локально на вашем устройстве')}
+          <div class="flex flex-col items-center text-center pb-5 mb-5 hairline-b">
+            <div class="lg-btn w-16 h-16 rounded-[20px] flex items-center justify-center mb-3">
+              ${buildLogoSvg('logoModal', 'w-11 h-11 text-bone-100')}
+            </div>
+            <p class="font-serif text-[22px] font-semibold text-bone-100 leading-none">Трекер ЕГЭ</p>
+            <p class="text-[11px] text-bone-400 mt-1.5">Предметов: ${state.subjects.length} · Пробников: ${state.mocks.length} · Задач: ${state.tasks.length}</p>
+          </div>
+          <div class="space-y-2.5">
+            <button type="button" id="exportJsonBtn" class="lg-btn w-full h-11 rounded-2xl px-4 text-[13px] font-medium text-bone-100 flex items-center justify-between">
+              <span>Сохранить резервную копию (.json)</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+            <button type="button" id="importJsonBtn" class="lg-btn w-full h-11 rounded-2xl px-4 text-[13px] font-medium text-bone-100 flex items-center justify-between">
+              <span>Загрузить копию (.json)</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </button>
+            <button type="button" id="downloadIconBtn" class="lg-btn w-full h-11 rounded-2xl px-4 text-[13px] font-medium text-bone-100 flex items-center justify-between">
+              <span>Скачать иконку для iPhone (.png)</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            </button>
+            <button type="button" id="restoreDemoBtn" class="lg-btn w-full h-11 rounded-2xl px-4 text-[13px] font-medium text-bone-300 flex items-center justify-between">
+              <span>Показать демо-пример</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
+            <button type="button" id="clearAllDataBtn" class="lg-btn w-full h-11 rounded-2xl px-4 text-[13px] font-medium text-wine-400 flex items-center justify-between">
+              <span>Очистить всё (чистый лист)</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+            </button>
+          </div>
+          <p class="text-[11px] text-bone-400 text-center mt-4 leading-relaxed">
+            Удобно переносить прогресс между телефоном и компьютером через файл резервной копии.
+          </p>
+        `, 'data');
+
+        bindModalCloseButtons();
+
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          try {
+            const payload = JSON.stringify(state, null, 2);
+            const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `treker-ege-backup-${toDateKey(getTodayLocal())}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('Копия сохранена', 'moss');
+          } catch (err) {
+            console.warn(err);
+            showToast('Не удалось выгрузить файл', 'wine');
+          }
+        });
+
+        document.getElementById('importJsonBtn').addEventListener('click', () => {
+          const input = document.getElementById('importFileInput');
+          if (input) {
+            input.value = '';
+            input.click();
+          }
+        });
+
+        document.getElementById('downloadIconBtn').addEventListener('click', downloadAppleTouchIcon);
+
+        let demoArmed = false;
+        const demoBtn = document.getElementById('restoreDemoBtn');
+        demoBtn.addEventListener('click', () => {
+          if (!demoArmed) {
+            demoArmed = true;
+            demoBtn.querySelector('span').textContent = 'Заменить текущие данные на демо?';
+            return;
+          }
+          state = createDemoState();
+          uiState.selectedSubjectId = state.subjects[0] ? state.subjects[0].id : null;
+          uiState.overviewChartFilter = 'all';
+          uiState.mocksChartFilter = 'all';
+          uiState.taskSubjectFilter = 'all';
+          saveState();
+          closeModal();
+          renderNavChrome();
+          renderView();
+          showToast('Демо-данные загружены', 'gilt');
+        });
+
+        let clearArmed = false;
+        const clearBtn = document.getElementById('clearAllDataBtn');
+        clearBtn.addEventListener('click', () => {
+          if (!clearArmed) {
+            clearArmed = true;
+            clearBtn.querySelector('span').textContent = 'Точно очистить все данные?';
+            return;
+          }
+          state = createEmptyState();
+          uiState.selectedSubjectId = null;
+          uiState.overviewChartFilter = 'all';
+          uiState.mocksChartFilter = 'all';
+          uiState.taskSubjectFilter = 'all';
+          uiState.selectedHeatDate = null;
+          saveState();
+          closeModal();
+          renderNavChrome();
+          renderView();
+          showToast('Всё очищено — можно начинать', 'moss');
+        });
+      }
+
+      /* ----------------------------------------------------------------
+         ПРИВЯЗКА СОБЫТИЙ ДЛЯ КАЖДОЙ ВКЛАДКИ
+         ---------------------------------------------------------------- */
+      function bindOverviewEvents() {
+        const addTask = document.getElementById('ovAddTaskBtn');
+        if (addTask) addTask.addEventListener('click', () => openTaskModal(null));
+
+        const addSubj = document.getElementById('ovAddSubjectBtn');
+        if (addSubj) addSubj.addEventListener('click', () => openSubjectModal(null));
+
+        const emptySubj = document.getElementById('ovEmptyAddSubj');
+        if (emptySubj) emptySubj.addEventListener('click', () => openSubjectModal(null));
+
+        document.querySelectorAll('[data-goto-tab]').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
+        });
+
+        document.querySelectorAll('[data-open-subject]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            uiState.selectedSubjectId = btn.dataset.openSubject;
+            switchTab('subjects');
+          });
+        });
+
+        document.querySelectorAll('[data-ov-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            uiState.overviewChartFilter = btn.dataset.ovFilter;
+            document.querySelectorAll('[data-ov-filter]').forEach(b => {
+              const active = b.dataset.ovFilter === uiState.overviewChartFilter;
+              b.className = `${active ? 'lg-chip-active text-bone-100' : 'lg-chip text-bone-300'} rounded-full px-3 h-8 text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0`;
+            });
+            renderScoreChart('overviewChart', uiState.overviewChartFilter);
+          });
+        });
+
+        document.querySelectorAll('[data-toggle-task]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = state.tasks.find(x => x.id === btn.dataset.toggleTask);
+            if (!t) return;
+            t.done = !t.done;
+            if (t.done) logActivity(1);
+            saveState();
+            renderNavChrome();
+            renderView();
+            showToast(t.done ? 'Задача выполнена' : 'Задача возвращена', t.done ? 'moss' : 'gilt');
+          });
+        });
+
+        document.querySelectorAll('[data-heat-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            uiState.selectedHeatDate = btn.dataset.heatDate;
+            const info = document.getElementById('heatInfoLabel');
+            const entry = state.activity[uiState.selectedHeatDate] || { actions: 0 };
+            if (info) {
+              info.textContent = `${formatFullDate(uiState.selectedHeatDate)} — действий: ${entry.actions || 0}`;
+            }
+            document.querySelectorAll('[data-heat-date]').forEach(c => {
+              const isSel = c.dataset.heatDate === uiState.selectedHeatDate;
+              c.classList.toggle('border-bone-100/80', isSel);
+              c.classList.toggle('scale-110', isSel);
+              c.classList.toggle('border-white/[0.04]', !isSel);
+            });
+          });
+        });
+      }
+
+      function bindSubjectsEvents() {
+        const addBtn = document.getElementById('subjAddBtn');
+        if (addBtn) addBtn.addEventListener('click', () => openSubjectModal(null));
+
+        const editBtn = document.getElementById('editCurrentSubjBtn');
+        if (editBtn) editBtn.addEventListener('click', () => openSubjectModal(uiState.selectedSubjectId));
+
+        document.querySelectorAll('[data-select-subj]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            uiState.selectedSubjectId = btn.dataset.selectSubj;
+            renderView();
+          });
+        });
+
+        document.querySelectorAll('[data-kim-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            uiState.kimMode = btn.dataset.kimMode;
+            renderView();
+          });
+        });
+
+        document.querySelectorAll('[data-kim-num]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const subj = getSubjectById(uiState.selectedSubjectId);
+            if (!subj) return;
+            const num = btn.dataset.kimNum;
+            if (uiState.kimMode === 'note') {
+              openKimNoteModal(subj.id, num);
+              return;
+            }
+            const cur = subj.kim[String(num)] || { status: 'none', note: '' };
+            const nextStatus = cur.status === 'none' ? 'review' : cur.status === 'review' ? 'done' : 'none';
+            subj.kim[String(num)] = { ...cur, status: nextStatus };
+            if (nextStatus !== 'none') logActivity(1);
+            saveState();
+            renderView();
+          });
+        });
+
+        document.querySelectorAll('[data-open-note]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openKimNoteModal(uiState.selectedSubjectId, btn.dataset.openNote);
+          });
+        });
+      }
+
+      function bindMocksEvents() {
+        const addBtn = document.getElementById('mocksAddBtn');
+        if (addBtn) addBtn.addEventListener('click', () => openMockModal(null));
+
+        document.querySelectorAll('[data-mocks-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            uiState.mocksChartFilter = btn.dataset.mocksFilter;
+            renderView();
+          });
+        });
+
+        document.querySelectorAll('[data-edit-mock]').forEach(btn => {
+          btn.addEventListener('click', () => openMockModal(btn.dataset.editMock));
+        });
+
+        document.querySelectorAll('[data-del-mock]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.mocks = state.mocks.filter(m => m.id !== btn.dataset.delMock);
+            saveState();
+            renderView();
+            showToast('Пробник удалён', 'wine');
+          });
+        });
+      }
+
+      function bindTasksEvents() {
+        const addBtn = document.getElementById('tasksAddBtn');
+        if (addBtn) addBtn.addEventListener('click', () => openTaskModal(null));
+
+        const quickForm = document.getElementById('quickTaskForm');
+        if (quickForm) {
+          quickForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const input = document.getElementById('quickTaskInput');
+            const title = input ? input.value.trim() : '';
+            if (!title) {
+              if (input) input.focus();
+              return;
+            }
+            const defaultSubj = uiState.taskSubjectFilter !== 'all' ? uiState.taskSubjectFilter : null;
+            state.tasks.unshift({
+              id: uid('task'),
+              title,
+              subjectId: defaultSubj,
+              priority: 'medium',
+              dueDate: '',
+              done: false
+            });
+            logActivity(1);
+            saveState();
+            renderNavChrome();
+            renderView();
+            showToast('Задача добавлена', 'moss');
+          });
+        }
+
+        document.querySelectorAll('[data-task-status]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            uiState.taskStatusFilter = btn.dataset.taskStatus;
+            renderView();
+          });
+        });
+
+        document.querySelectorAll('[data-task-subj]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            uiState.taskSubjectFilter = btn.dataset.taskSubj;
+            renderView();
+          });
+        });
+
+        document.querySelectorAll('[data-toggle-task]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = state.tasks.find(x => x.id === btn.dataset.toggleTask);
+            if (!t) return;
+            t.done = !t.done;
+            if (t.done) logActivity(1);
+            saveState();
+            renderNavChrome();
+            renderView();
+            showToast(t.done ? 'Задача выполнена' : 'Задача возвращена', t.done ? 'moss' : 'gilt');
+          });
+        });
+
+        document.querySelectorAll('[data-edit-task]').forEach(btn => {
+          btn.addEventListener('click', () => openTaskModal(btn.dataset.editTask));
+        });
+
+        document.querySelectorAll('[data-del-task]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.tasks = state.tasks.filter(x => x.id !== btn.dataset.delTask);
+            saveState();
+            renderNavChrome();
+            renderView();
+            showToast('Задача удалена', 'wine');
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------------
+         ГЛОБАЛЬНЫЕ ОБРАБОТЧИКИ И ИНИЦИАЛИЗАЦИЯ
+         ---------------------------------------------------------------- */
+      function bindGlobalEvents() {
+        const brandBtn = document.getElementById('brandHomeBtn');
+        if (brandBtn) brandBtn.addEventListener('click', () => switchTab('overview'));
+
+        const quickMock = document.getElementById('quickMockBtn');
+        if (quickMock) quickMock.addEventListener('click', () => openMockModal(null));
+
+        const dataBtn = document.getElementById('dataMenuBtn');
+        if (dataBtn) dataBtn.addEventListener('click', openDataModal);
+
+        const backdrop = document.getElementById('modalBackdrop');
+        if (backdrop) {
+          backdrop.addEventListener('click', e => {
+            if (e.target === backdrop) closeModal();
+          });
+        }
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && backdrop && backdrop.classList.contains('is-open')) {
+            closeModal();
+          }
+        });
+
+        const fileInput = document.getElementById('importFileInput');
+        if (fileInput) {
+          fileInput.addEventListener('change', e => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const parsed = JSON.parse(String(reader.result || ''));
+                const clean = sanitizeState(parsed);
+                if (!clean) {
+                  showToast('Неверный формат файла копии', 'wine');
+                  return;
+                }
+                state = clean;
+                uiState.selectedSubjectId = state.subjects[0] ? state.subjects[0].id : null;
+                uiState.overviewChartFilter = 'all';
+                uiState.mocksChartFilter = 'all';
+                uiState.taskSubjectFilter = 'all';
+                saveState();
+                if (activeModalKey === 'data') closeModal();
+                renderNavChrome();
+                renderView();
+                showToast('Копия успешно загружена', 'moss');
+              } catch (err) {
+                console.warn(err);
+                showToast('Не удалось прочитать JSON-файл', 'wine');
+              }
+            };
+            reader.onerror = () => showToast('Ошибка чтения файла', 'wine');
+            reader.readAsText(file);
+          });
+        }
+
+        const header = document.getElementById('siteHeader');
+        if (header) {
+          const updateScroll = () => {
+            header.classList.toggle('is-scrolled', window.scrollY > 14);
+          };
+          window.addEventListener('scroll', updateScroll, { passive: true });
+          updateScroll();
+        }
+
+        window.addEventListener('resize', () => {
+          updateNavLenses(true);
+          if (chartResizeTimerId) clearTimeout(chartResizeTimerId);
+          chartResizeTimerId = setTimeout(() => {
+            if (uiState.tab === 'overview') renderScoreChart('overviewChart', uiState.overviewChartFilter);
+            else if (uiState.tab === 'mocks') renderScoreChart('mocksChart', uiState.mocksChartFilter);
+          }, 140);
+        });
+
+        let pendingGlow = null;
+        let rafGlowId = null;
+        const flushGlow = () => {
+          rafGlowId = null;
+          if (!pendingGlow) return;
+          const { el, x, y } = pendingGlow;
+          pendingGlow = null;
+          const rect = el.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const gx = ((x - rect.left) / rect.width) * 100;
+          const gy = ((y - rect.top) / rect.height) * 100;
+          el.style.setProperty('--gx', `${gx.toFixed(1)}%`);
+          el.style.setProperty('--gy', `${gy.toFixed(1)}%`);
+          el.style.setProperty('--glow-o', '1');
+        };
+
+        const glassSelector = '.lg-btn, .lg-btn-wine, .lg-btn-moss, .lg-chip, .lg-chip-active, .lg-tile';
+
+        document.addEventListener('pointermove', e => {
+          if (e.pointerType !== 'mouse') return;
+          const target = e.target && e.target.closest ? e.target.closest(glassSelector) : null;
+          if (!target) return;
+          pendingGlow = { el: target, x: e.clientX, y: e.clientY };
+          if (!rafGlowId) rafGlowId = requestAnimationFrame(flushGlow);
+        }, { passive: true });
+
+        document.addEventListener('pointerdown', e => {
+          const target = e.target && e.target.closest ? e.target.closest(glassSelector) : null;
+          if (!target) return;
+          pendingGlow = { el: target, x: e.clientX, y: e.clientY };
+          if (!rafGlowId) rafGlowId = requestAnimationFrame(flushGlow);
+        }, { passive: true });
+
+        document.addEventListener('pointerout', e => {
+          const target = e.target && e.target.closest ? e.target.closest(glassSelector) : null;
+          if (!target) return;
+          if (!e.relatedTarget || !target.contains(e.relatedTarget)) {
+            target.style.setProperty('--glow-o', '0');
+          }
+        }, { passive: true });
+      }
+
+      function init() {
+        try {
+          state = loadState();
+          uiState.selectedSubjectId = state.subjects[0] ? state.subjects[0].id : null;
+          bindGlobalEvents();
+          ensureAppleTouchIcon();
+          renderNavChrome();
+          renderView();
+
+          if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => updateNavLenses(true));
+          }
+        } catch (err) {
+          console.error('Ошибка инициализации Трекер ЕГЭ:', err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
